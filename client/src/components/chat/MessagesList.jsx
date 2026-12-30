@@ -158,7 +158,7 @@ const MessagesList = ({ messagesEndRef, searchState }) => {
             <div className="baatein-logo-mark flex h-20 w-20 items-center justify-center">
               <MessageCircle className="h-10 w-10" strokeWidth={1.8} />
             </div>
-            <span className="text-2xl font-semibold tracking-normal text-slate-500">
+            <span className="text-2xl font-semibold tracking-normal text-indigo-600">
               Baatein
             </span>
           </div>
