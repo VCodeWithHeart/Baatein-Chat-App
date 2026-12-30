@@ -440,13 +440,15 @@ const MessagesList = ({ messagesEndRef, searchState }) => {
             aria-modal="true"
             aria-labelledby="delete-message-title"
           >
-            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-red-50 text-red-600">
-              <Trash2 className="h-5 w-5" />
+            <div className="mb-4 flex items-center gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600">
+                <Trash2 className="h-5 w-5" />
+              </div>
+              <h2 id="delete-message-title" className="text-lg font-semibold text-slate-900">
+                Delete message?
+              </h2>
             </div>
-            <h2 id="delete-message-title" className="text-lg font-semibold text-slate-900">
-              Delete message?
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-500">
+            <p className="text-sm leading-relaxed text-slate-500">
               This message will be removed. This action cannot be undone.
             </p>
             <div className="mt-6 flex justify-end gap-2">
