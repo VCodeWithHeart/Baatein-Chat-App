@@ -185,22 +185,20 @@ const ConversationSidebar = () => {
                     </div>
 
                     <div className="flex-1 min-w-0 overflow-hidden">
-                      <div className="flex justify-between items-baseline mb-1">
-                        <h3 className="font-medium text-gray-800 truncate">
-                          {chatObj?.name}
-                        </h3>
-                        <span className="text-xs text-gray-500 shrink-0 ml-2">
-                          {i === 0 ? "2m ago" : `${i * 5}m ago`}
-                        </span>
-                      </div>
+                      <h3 className="font-medium text-gray-800 truncate mb-1">
+                        {chatObj?.name}
+                      </h3>
 
                       <p className="text-sm text-gray-500 truncate">
                         {chatObj?.lastMessage?.content || "No messages yet"}
                       </p>
                     </div>
 
-                    {/* Three Dots Menu */}
-                    <div className="relative">
+                    {/* Timestamp and three-dots menu */}
+                    <div className="relative w-16 shrink-0 self-stretch flex flex-col items-end justify-between ml-1">
+                      <span className="text-xs text-gray-500 whitespace-nowrap">
+                        {i === 0 ? "2m ago" : `${i * 5}m ago`}
+                      </span>
                       <button
                         data-menu-button
                         onClick={(e) => {
@@ -209,7 +207,7 @@ const ConversationSidebar = () => {
                             openMenuId === chatObj.id ? null : chatObj.id,
                           );
                         }}
-                        className="opacity-0 group-hover:opacity-100 transition-opacity p-2 hover:bg-gray-200 rounded-lg"
+                        className="opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity p-1 hover:bg-gray-200 rounded-lg"
                       >
                         <MoreVertical size={18} className="text-gray-600" />
                       </button>
