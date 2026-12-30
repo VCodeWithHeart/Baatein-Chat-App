@@ -313,43 +313,45 @@ const ChatHeader = ({ searchState, setSearchState }) => {
           onClick={() => setShowMembersModal(false)}
         >
           <div
-            className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-lg mx-4 max-h-[80vh] overflow-y-auto transform transition-all"
+            className="bg-white rounded-lg shadow-2xl p-6 w-full max-w-lg mx-4 max-h-[80vh] overflow-y-auto transform transition-all"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-2xl font-bold text-gray-900">
+            <div className="flex items-center justify-between mb-5">
+              <h2 className="text-xl font-semibold text-slate-900">
                 Group Members
               </h2>
               <button
                 onClick={() => setShowMembersModal(false)}
-                className="p-1 hover:bg-gray-100 rounded-lg transition-colors"
+                className="flex h-9 w-9 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-indigo-600"
               >
-                <X size={20} className="text-gray-500" />
+                <X size={18} />
               </button>
             </div>
 
             {/* Members List */}
-            <div className="space-y-3">
+            <div className="space-y-1">
               {activeChatUser?.members && activeChatUser.members.length > 0 ? (
                 activeChatUser.members.map((member, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center gap-3 p-3 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors"
+                    className="group flex items-center gap-3 rounded-md p-3 transition-colors hover:bg-slate-50"
                   >
-                    <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-medium text-sm">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-sm font-medium text-indigo-600">
                       {member?.username?.charAt(0)?.toUpperCase() || "?"}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium text-gray-900 truncate">
+                      <p className="truncate font-medium text-slate-800">
                         {member?.username || "Unknown"}
                       </p>
-                      <p className="text-xs text-gray-500">Member</p>
+                      <p className="truncate text-xs text-slate-500">
+                        {member?.email || "Member"}
+                      </p>
                     </div>
                     {member?._id !== userData?._id && (
                       <button
                         onClick={(e) => handleMemberChatClick(e, member)}
-                        className="flex h-9 w-9 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 hover:text-indigo-600 cursor-pointer"
+                        className="flex h-9 w-9 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-indigo-600 cursor-pointer"
                         title="Chat"
                       >
                         <MessageCircle className="h-5 w-5" />
