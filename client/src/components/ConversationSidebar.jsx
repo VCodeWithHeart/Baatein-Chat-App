@@ -135,12 +135,12 @@ const ConversationSidebar = () => {
                 >
                   <div className="p-4 flex items-center gap-3">
                     <div className="relative shrink-0">
-                      <Avatar className="w-11 h-11 border border-slate-200">
+                      <Avatar className="w-11 h-11 border border-indigo-100">
                         <AvatarImage
                           src={chatObj?.avatar}
                           alt={chatObj?.name}
                         />
-                        <AvatarFallback className="font-medium bg-slate-100 text-slate-700">
+                        <AvatarFallback className="bg-indigo-50 font-medium text-indigo-600">
                           {chatObj?.name?.[0]?.toUpperCase() || "?"}
                         </AvatarFallback>
                       </Avatar>
@@ -150,10 +150,10 @@ const ConversationSidebar = () => {
                             className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-white
                            ${
                              onlineStatus === "green"
-                               ? "bg-green-500"
+                               ? "bg-indigo-500"
                                : onlineStatus === "blue"
-                                 ? "bg-blue-500"
-                                 : "bg-gray-500"
+                                 ? "bg-indigo-400"
+                                 : "bg-slate-400"
                            }`}
                           ></span>
                         </TooltipTrigger>
@@ -164,13 +164,13 @@ const ConversationSidebar = () => {
                           side="right"
                         >
                           <p
-                            className={`text-xs text-black ${
+                            className={`rounded-md px-2 py-1 text-xs text-slate-700 ${
                               onlineStatus === "green"
-                                ? "bg-green-100"
+                                ? "bg-indigo-50"
                                 : onlineStatus === "blue"
-                                  ? "bg-blue-100"
-                                  : "bg-gray-100"
-                            } px-2 py-1 rounded-full`}
+                                  ? "bg-indigo-50"
+                                  : "bg-slate-100"
+                            }`}
                           >
                             {onlineStatus === "green"
                               ? "Online"
@@ -194,7 +194,7 @@ const ConversationSidebar = () => {
 
                     {/* Timestamp and three-dots menu */}
                     <div className="relative w-16 shrink-0 self-stretch flex flex-col items-end justify-between ml-1">
-                      <span className="text-xs text-gray-500 whitespace-nowrap">
+                      <span className="whitespace-nowrap text-xs text-slate-400">
                         {i === 0 ? "2m ago" : `${i * 5}m ago`}
                       </span>
                       <button
@@ -205,22 +205,22 @@ const ConversationSidebar = () => {
                             openMenuId === chatObj.id ? null : chatObj.id,
                           );
                         }}
-                        className="opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity p-1 hover:bg-gray-200 rounded-lg"
+                        className="rounded-md p-1 text-slate-500 opacity-0 transition-opacity hover:bg-slate-100 hover:text-indigo-600 group-hover:opacity-100 focus:opacity-100"
                       >
-                        <MoreVertical size={18} className="text-gray-600" />
+                        <MoreVertical size={18} />
                       </button>
 
                       {/* Dropdown Menu */}
                       {openMenuId === chatObj.id && (
                         <div
                           data-menu-content
-                          className="absolute right-0 mt-1 w-56 bg-white border border-gray-200 rounded-lg shadow-lg z-50"
+                          className="absolute right-0 z-50 mt-1 w-56 rounded-lg border border-slate-200 bg-white p-1 shadow-lg"
                         >
                           {/* Edit Group Name - Only for groups */}
                           {chatObj.isGroup && (
                             <button
                               onClick={(e) => handleOpenEdit(e, chatObj)}
-                              className="w-full px-4 py-2 text-left text-sm text-blue-600 hover:bg-blue-50 flex items-center gap-2 whitespace-nowrap rounded-t-lg transition-colors"
+                              className="flex w-full items-center gap-2 whitespace-nowrap rounded-md px-3 py-2 text-left text-sm text-slate-700 transition-colors hover:bg-indigo-50 hover:text-indigo-700"
                             >
                               <Edit2 size={16} />
                               Edit Group Name
