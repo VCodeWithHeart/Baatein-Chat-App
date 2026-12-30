@@ -349,10 +349,10 @@ const ChatHeader = ({ searchState, setSearchState }) => {
                     {member?._id !== userData?._id && (
                       <button
                         onClick={(e) => handleMemberChatClick(e, member)}
-                        className="p-2 rounded-full hover:bg-gray-100 hover:text-blue-600 transition-colors cursor-pointer"
+                        className="flex h-9 w-9 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-slate-100 cursor-pointer"
                         title="Chat"
                       >
-                        <MessageCircle className="h-5 w-5 text-gray-600 hover:text-blue-600" />
+                        <MessageCircle className="h-5 w-5" />
                       </button>
                     )}
                   </div>
