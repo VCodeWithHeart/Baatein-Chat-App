@@ -18,4 +18,32 @@ const formatDateLabel = (date) => {
   });
 };
 
-export { isSameDay, formatDateLabel };
+const formatRelativeTime = (date, now = new Date()) => {
+  if (!date) return "";
+
+  const timestamp = new Date(date);
+  if (Number.isNaN(timestamp.getTime())) return "";
+
+  const seconds = Math.max(0, Math.floor((now.getTime() - timestamp.getTime()) / 1000));
+  if (seconds < 60) return "Just now";
+
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes}m ago`;
+
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  if (isSameDay(timestamp, yesterday)) return "Yesterday";
+
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days}d ago`;
+
+  return timestamp.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+  });
+};
+
+export { isSameDay, formatDateLabel, formatRelativeTime };

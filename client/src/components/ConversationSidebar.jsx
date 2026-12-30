@@ -6,6 +6,7 @@ import useUIStore from "@/stores/useUIStore";
 import useChatStore from "@/stores/useChatStore";
 import { cn } from "@/lib/utils";
 import { getOnlineStatus } from "@/utils/userUtils";
+import { formatRelativeTime } from "@/utils/dateUtils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 
 const ConversationSidebar = () => {
@@ -27,6 +28,12 @@ const ConversationSidebar = () => {
   } = useChatStore();
 
   const [openMenuId, setOpenMenuId] = useState(null);
+  const [currentTime, setCurrentTime] = useState(() => new Date());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setCurrentTime(new Date()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   // Close menu when clicking outside
   useEffect(() => {
@@ -193,9 +200,12 @@ const ConversationSidebar = () => {
                     </div>
 
                     {/* Timestamp and three-dots menu */}
-                    <div className="relative w-16 shrink-0 self-stretch flex flex-col items-end justify-between ml-1">
+                    <div className="relative w-20 shrink-0 self-stretch flex flex-col items-end justify-between ml-1">
                       <span className="whitespace-nowrap text-xs text-slate-400">
-                        {i === 0 ? "2m ago" : `${i * 5}m ago`}
+                        {formatRelativeTime(
+                          chatObj?.lastMessage?.createdAt || chatObj?.updatedAt,
+                          currentTime,
+                        )}
                       </span>
                       <button
                         data-menu-button

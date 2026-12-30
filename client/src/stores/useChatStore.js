@@ -534,8 +534,8 @@ const useChatStore = create((set, get) => {
             if (chat.id === data?.roomId) {
               return {
                 ...chat,
-                lastMessage: messages?.[messages.length - 1],
-                updatedAt: new Date(),
+                lastMessage: data?.lastMessage || null,
+                updatedAt: data?.updatedAt || chat.updatedAt,
               };
             }
             return chat;
@@ -555,11 +555,15 @@ const useChatStore = create((set, get) => {
 
           const updatedChats = state.chats
             .map((chat) => {
-              if (chat.id === newContent.room) {
+              const isLatestMessage =
+                chat.id === newContent.room &&
+                chat.lastMessage?._id === messageId;
+
+              if (isLatestMessage) {
                 return {
                   ...chat,
                   lastMessage: newContent,
-                  updatedAt: newContent?.updatedAt,
+                  updatedAt: chat.updatedAt,
                 };
               }
               return chat;

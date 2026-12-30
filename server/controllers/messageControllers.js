@@ -219,20 +219,28 @@ const deleteMessage = async (req, res) => {
     // 4. Delete message
     await message.deleteOne();
 
-    // 5. Update room lastMessage if needed
+    // 5. Recompute the room's latest message whenever this message was the latest.
+    let latestMessage = null;
     if (room.lastMessage?.toString() === messageId) {
-      const lastMessage = await Message.findOne({ room: room._id }).sort({
-        createdAt: -1,
-      });
+      latestMessage = await Message.findOne({ room: room._id })
+        .sort({ createdAt: -1 })
+        .populate("sender", "username avatarUrl");
 
-      room.lastMessage = lastMessage ? lastMessage._id : null;
+      room.lastMessage = latestMessage ? latestMessage._id : null;
       await room.save();
+    } else {
+      latestMessage = await Message.findById(room.lastMessage).populate(
+        "sender",
+        "username avatarUrl",
+      );
     }
 
     // 6. Success response
     req.app.get("io").to(message.room.toString()).emit("message-deleted", {
       messageId,
       roomId: message.room.toString(),
+      lastMessage: latestMessage,
+      updatedAt: room.updatedAt,
     });
 
     res.status(200).json({
