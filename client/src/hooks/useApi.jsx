@@ -11,12 +11,14 @@ export const useApi = (initialUrl = "", method = "GET") => {
     abortController.current?.abort();
     abortController.current = null;
     setLoading(false);
+    setError(null);
   }, []);
 
   const fetchData = useCallback(
     async (data = null, config = {}, dynamicPath = "") => {
       abortController.current?.abort();
-      abortController.current = new AbortController();
+      const controller = new AbortController();
+      abortController.current = controller;
 
       const finalUrl = initialUrl + (dynamicPath || "");
 
@@ -29,17 +31,25 @@ export const useApi = (initialUrl = "", method = "GET") => {
           method,
           params: config.params,
           data: data || undefined,
-          signal: abortController.current.signal,
+          signal: controller.signal,
           ...config,
         });
 
-        setLoading(false);
+        if (abortController.current === controller) {
+          setLoading(false);
+        }
         return response;
       } catch (error) {
-        console.log("error", error);
-        if (error.name === "AbortError") return;
-        setLoading(false);
+        const isCanceled =
+          error?.name === "AbortError" ||
+          error?.name === "CanceledError" ||
+          error?.code === "ERR_CANCELED";
 
+        if (abortController.current !== controller || isCanceled) {
+          return;
+        }
+
+        setLoading(false);
         setError(error?.response?.data?.message || "Something went wrong");
         throw error;
       }
