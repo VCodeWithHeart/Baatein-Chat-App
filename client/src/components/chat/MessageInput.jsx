@@ -30,7 +30,7 @@ const MessageInput = ({ messagesEndRef }) => {
   // Scroll to bottom whenever messages change or someone starts typing
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, isTyping]);
+  }, [messages, isTyping, messagesEndRef]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {

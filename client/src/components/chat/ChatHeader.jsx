@@ -18,18 +18,27 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { getOnlineStatus } from "@/utils/userUtils";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 
 const ChatHeader = ({ searchState, setSearchState }) => {
   const {
     activeChatUser,
     onlineUsers,
+    messages,
     editGroupNameHandler,
     startChatHandler,
   } = useChatStore();
   const { userData } = useAuth();
   const onlineStatus = getOnlineStatus(activeChatUser, onlineUsers);
+  const totalMatches = useMemo(() => {
+    const searchTerm = searchState.searchTerm.trim().toLowerCase();
+    if (!searchTerm) return 0;
+
+    return messages.filter((message) =>
+      String(message.content).toLowerCase().includes(searchTerm),
+    ).length;
+  }, [messages, searchState.searchTerm]);
   const [showMembersModal, setShowMembersModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [newGroupName, setNewGroupName] = useState(activeChatUser?.name || "");
@@ -227,19 +236,19 @@ const ChatHeader = ({ searchState, setSearchState }) => {
             autoFocus
           />
 
-          {searchState.searchTerm && searchState.totalMatches > 0 && (
+          {searchState.searchTerm && totalMatches > 0 && (
             <span className="text-sm font-medium text-gray-600 min-w-fit">
-              {searchState.currentMatchIndex + 1} of {searchState.totalMatches}
+              {searchState.currentMatchIndex + 1} of {totalMatches}
             </span>
           )}
 
-          {searchState.searchTerm && searchState.totalMatches > 0 && (
+          {searchState.searchTerm && totalMatches > 0 && (
             <>
               <button
                 onClick={() => {
                   const newIndex =
                     searchState.currentMatchIndex === 0
-                      ? searchState.totalMatches - 1
+                      ? totalMatches - 1
                       : searchState.currentMatchIndex - 1;
                   setSearchState({
                     ...searchState,
@@ -259,8 +268,7 @@ const ChatHeader = ({ searchState, setSearchState }) => {
               <button
                 onClick={() => {
                   const newIndex =
-                    searchState.currentMatchIndex ===
-                    searchState.totalMatches - 1
+                    searchState.currentMatchIndex === totalMatches - 1
                       ? 0
                       : searchState.currentMatchIndex + 1;
                   setSearchState({

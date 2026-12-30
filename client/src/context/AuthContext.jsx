@@ -1,12 +1,6 @@
 import axios from "axios";
 import { jwtDecode } from "jwt-decode";
-import React, {
-  createContext,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
 const AuthContext = createContext();
 
 const AuthProvider = ({ children }) => {
@@ -34,10 +28,7 @@ const AuthProvider = ({ children }) => {
     }
   }, [token]);
 
-  const contextValue = useMemo(
-    () => ({ token, tokenSetter, userData }),
-    [token]
-  );
+  const contextValue = { token, tokenSetter, userData };
 
   return (
     <>

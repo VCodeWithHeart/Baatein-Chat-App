@@ -19,20 +19,23 @@ const ChatArea = () => {
   const messagesEndRef = useRef(null);
 
   useEffect(() => {
+    const typingUser = {
+      userId: userData?.userId,
+      username: userData?.username,
+    };
+
     if (!message.trim() || !activeChatUser?.id) {
       const { socket } = useChatStore.getState();
-      const { exp, iat, ...user } = userData;
-      socket.emit("stop-typing", user);
+      socket.emit("stop-typing", typingUser);
       return;
     }
 
     const { socket } = useChatStore.getState();
-    const { exp, iat, ...user } = userData;
 
-    socket.emit("typing", user);
+    socket.emit("typing", typingUser);
 
     const typingTimer = setTimeout(() => {
-      socket.emit("stop-typing", user);
+      socket.emit("stop-typing", typingUser);
     }, 2000);
 
     return () => clearTimeout(typingTimer);

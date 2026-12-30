@@ -127,9 +127,12 @@ const useChatStore = create((set, get) => {
         pending: true,
       };
 
-      const { exp, iat, ...user } = userData;
-      socket.emit("stop-typing", user);
+      socket.emit("stop-typing", {
+        userId: userData.userId,
+        username: userData.username,
+      });
 
+      // Show the temporary message immediately, before the network response.
       set((state) => ({
         message: state.message === message ? "" : state.message,
         messages: [...state.messages, optimisticMessage],
@@ -141,6 +144,7 @@ const useChatStore = create((set, get) => {
         const response = await sendMsgApi(payload);
         const data = response.data;
 
+        // Replace the temporary ID with the persisted server message.
         set((state) => ({
           messages: state.messages.map((msg) =>
             msg._id === tempId ? { ...data, pending: false } : msg,
@@ -155,9 +159,7 @@ const useChatStore = create((set, get) => {
         set((state) => ({
           message: state.message || content,
           messages: state.messages.map((msg) =>
-            msg._id === tempId
-              ? { ...msg, pending: false, failed: true }
-              : msg,
+            msg._id === tempId ? { ...msg, pending: false, failed: true } : msg,
           ),
         }));
 
@@ -169,7 +171,8 @@ const useChatStore = create((set, get) => {
       const { activeChatUser, socket } = get();
       const failedMessage = get().messages.find((msg) => msg._id === messageId);
 
-      if (!failedMessage || !failedMessage.failed || !activeChatUser?.id) return;
+      if (!failedMessage || !failedMessage.failed || !activeChatUser?.id)
+        return;
 
       set((state) => ({
         messages: state.messages.map((msg) =>
@@ -259,7 +262,7 @@ const useChatStore = create((set, get) => {
         const response = await deleteChat(roomId);
         const data = response.data;
 
-        const { socket, activeChatUser } = get();
+        const { activeChatUser } = get();
 
         // Emit socket event to notify other users
         get().socket.emit("delete-chat", {

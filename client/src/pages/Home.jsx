@@ -21,7 +21,7 @@ const Home = () => {
 
   useEffect(() => {
     if (userData?.userId) {
-      connectSocket(userData);
+      connectSocket({ userId: userData.userId });
       setupSocketListeners();
       initializeChats();
     }
@@ -30,7 +30,14 @@ const Home = () => {
       cleanupSocket();
       disconnectSocket();
     };
-  }, [userData?.userId]);
+  }, [
+    cleanupSocket,
+    connectSocket,
+    disconnectSocket,
+    initializeChats,
+    setupSocketListeners,
+    userData?.userId,
+  ]);
 
   return (
     <TooltipProvider>

@@ -10,7 +10,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { Button } from "../ui/button";
 import {
   DropdownMenu,
@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "../ui/input";
 
-const MessagesList = ({ messagesEndRef, searchState, setSearchState }) => {
+const MessagesList = ({ messagesEndRef, searchState }) => {
   const { userData } = useAuth();
   const {
     messages,
@@ -36,7 +36,19 @@ const MessagesList = ({ messagesEndRef, searchState, setSearchState }) => {
   const [editingMessageId, setEditingMessageId] = useState(null);
   const [editText, setEditText] = useState("");
   const messageRefs = useRef({});
-  const [matchedMessages, setMatchedMessages] = useState([]);
+
+  const matchedMessages = useMemo(() => {
+    const searchTerm = searchState.searchTerm.trim().toLowerCase();
+    if (!searchTerm) return [];
+
+    return messages
+      .map((msg, index) => ({
+        messageId: msg._id,
+        messageIndex: index,
+        content: msg.content,
+      }))
+      .filter((msg) => msg.content.toLowerCase().includes(searchTerm));
+  }, [messages, searchState.searchTerm]);
 
   // Function to start editing
   const handleEditClick = (msg) => {
@@ -49,35 +61,6 @@ const MessagesList = ({ messagesEndRef, searchState, setSearchState }) => {
     setEditingMessageId(null);
     setEditText("");
   };
-
-  // Function to search messages
-  useEffect(() => {
-    if (searchState.searchTerm.trim()) {
-      const matches = messages
-        .map((msg, idx) => ({
-          messageId: msg._id,
-          messageIndex: idx,
-          content: msg.content,
-        }))
-        .filter((msg) =>
-          msg.content
-            .toLowerCase()
-            .includes(searchState.searchTerm.toLowerCase()),
-        );
-
-      setMatchedMessages(matches);
-      setSearchState({
-        ...searchState,
-        totalMatches: matches.length,
-      });
-    } else {
-      setMatchedMessages([]);
-      setSearchState({
-        ...searchState,
-        totalMatches: 0,
-      });
-    }
-  }, [searchState.searchTerm, messages]);
 
   // Scroll to matched message
   useEffect(() => {
@@ -117,6 +100,12 @@ const MessagesList = ({ messagesEndRef, searchState, setSearchState }) => {
     } catch (error) {
       console.log("error: failed to delete message", error);
     }
+  };
+
+  // Keeps retry behavior out of JSX and prevents the row click from opening the chat.
+  const createRetryMessageHandler = (messageId) => (event) => {
+    event.stopPropagation();
+    retryMessageHandler(messageId).catch(() => {});
   };
 
   // Function to render highlighted text
@@ -326,10 +315,7 @@ const MessagesList = ({ messagesEndRef, searchState, setSearchState }) => {
                             type="button"
                             aria-label="Retry sending message"
                             title="Retry sending message"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              retryMessageHandler(msg._id).catch(() => {});
-                            }}
+                            onClick={createRetryMessageHandler(msg._id)}
                             className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-white/20 text-white hover:bg-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
                           >
                             <RotateCcw className="h-3 w-3" />
@@ -340,40 +326,43 @@ const MessagesList = ({ messagesEndRef, searchState, setSearchState }) => {
                   </div>
 
                   {/* Options Menu (Three Dots) */}
-                  {isCurrentUser && !isEditing && !msg.pending && !msg.failed && (
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-full hover:bg-gray-200/50"
+                  {isCurrentUser &&
+                    !isEditing &&
+                    !msg.pending &&
+                    !msg.failed && (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-full hover:bg-gray-200/50"
+                          >
+                            <MoreVertical className="h-3.5 w-3.5 text-gray-500" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent
+                          align="end"
+                          className="w-32 rounded-xl border border-gray-200 bg-white/95 backdrop-blur-sm shadow-lg p-1"
                         >
-                          <MoreVertical className="h-3.5 w-3.5 text-gray-500" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent
-                        align="end"
-                        className="w-32 rounded-xl border border-gray-200 bg-white/95 backdrop-blur-sm shadow-lg p-1"
-                      >
-                        <DropdownMenuItem
-                          onClick={() => handleEditClick(msg)}
-                          className="cursor-pointer text-xs rounded-lg py-2 px-3 hover:bg-gray-50"
-                        >
-                          <span className="flex items-center">
-                            <Pencil className="mr-2 h-3.5 w-3.5" /> Edit
-                          </span>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          onClick={() => handleDelete(msg._id)}
-                          className="cursor-pointer text-xs rounded-lg py-2 px-3 hover:bg-red-50 text-red-600"
-                        >
-                          <span className="flex items-center">
-                            <Trash2 className="mr-2 h-3.5 w-3.5" /> Delete
-                          </span>
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  )}
+                          <DropdownMenuItem
+                            onClick={() => handleEditClick(msg)}
+                            className="cursor-pointer text-xs rounded-lg py-2 px-3 hover:bg-gray-50"
+                          >
+                            <span className="flex items-center">
+                              <Pencil className="mr-2 h-3.5 w-3.5" /> Edit
+                            </span>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            onClick={() => handleDelete(msg._id)}
+                            className="cursor-pointer text-xs rounded-lg py-2 px-3 hover:bg-red-50 text-red-600"
+                          >
+                            <span className="flex items-center">
+                              <Trash2 className="mr-2 h-3.5 w-3.5" /> Delete
+                            </span>
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    )}
                 </div>
               </div>
             </React.Fragment>
