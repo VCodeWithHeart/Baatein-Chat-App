@@ -1,22 +1,29 @@
 import axios from "axios";
 import { jwtDecode } from "jwt-decode";
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 const AuthContext = createContext();
 
 const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(localStorage.getItem("token"));
   let userData = null;
 
-  if (!token) {
-    userData = null;
-  } else {
-    userData = jwtDecode(token || "");
-    console.log("userData", userData);
+  if (token) {
+    try {
+      userData = jwtDecode(token);
+    } catch {
+      userData = null;
+    }
   }
 
-  const tokenSetter = (newToken) => {
+  const tokenSetter = useCallback((newToken) => {
     setToken(newToken);
-  };
+  }, []);
 
   useEffect(() => {
     if (token) {

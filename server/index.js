@@ -1,6 +1,7 @@
 const express = require("express");
 require("dotenv").config();
 const jwt = require("jsonwebtoken");
+const mongoose = require("mongoose");
 const User = require("./models/User");
 const Room = require("./models/Room");
 const { Server } = require("socket.io");
@@ -55,24 +56,29 @@ io.use(async (socket, next) => {
   }
 });
 
-let onlineUsers = []; // Yahan hum sab online users ko store karenge
+let onlineUsers = [];
 
 const addUser = (userData, socketId) => {
-  // Check karte hain user pehle se list mein toh nahi
-  !onlineUsers.some((user) => user.userId === userData.userId) &&
-    onlineUsers.push({
-      userId: userData.userId,
-      socketId,
-      username: userData?.username,
-    });
+  onlineUsers.push({
+    userId: userData.userId,
+    socketId,
+    username: userData?.username,
+  });
 };
 
 const removeUser = (socketId) => {
   onlineUsers = onlineUsers.filter((user) => user.socketId !== socketId);
 };
 
-const isRoomMember = (roomId, userId) =>
-  Room.exists({ _id: roomId, members: userId });
+const isRoomMember = async (roomId, userId) => {
+  if (!mongoose.Types.ObjectId.isValid(roomId)) return false;
+
+  try {
+    return Boolean(await Room.exists({ _id: roomId, members: userId }));
+  } catch {
+    return false;
+  }
+};
 
 io.on("connection", (socket) => {
   console.log("a user connected", socket.id);
@@ -80,6 +86,11 @@ io.on("connection", (socket) => {
   socket.on("joinRoom", async (roomId) => {
     if (!(await isRoomMember(roomId, socket.data.user.userId))) return;
 
+    if (socket.data.roomId) {
+      socket.leave(socket.data.roomId);
+    }
+
+    socket.data.roomId = roomId;
     socket.join(roomId);
     console.log("User Joined Room with ID :-", roomId);
   });

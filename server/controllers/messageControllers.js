@@ -54,9 +54,8 @@ const sendMessage = async (req, res) => {
       updatedAt: message.updatedAt,
     };
 
-    req.app.get("io").to(roomId).emit("message received", broadcastMessage);
-
     res.status(201).json(broadcastMessage);
+    req.app.get("io").to(roomId).emit("message received", broadcastMessage);
   } catch (error) {
     console.error("Message error:", error);
     res.status(500).json({
@@ -96,6 +95,7 @@ const getMessages = async (req, res) => {
     // 3. Format messages for frontend
     const formattedMessages = messages.map((msg) => ({
       _id: msg._id,
+      roomId,
       content: msg.content,
       sender: msg.sender,
       currentUserId,

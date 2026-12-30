@@ -1,33 +1,30 @@
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { jwtDecode } from "jwt-decode";
+import { useEffect } from "react";
+
+const isTokenValid = (token) => {
+  try {
+    const decoded = jwtDecode(token);
+    return decoded.exp >= new Date().getTime() / 1000;
+  } catch {
+    return false;
+  }
+};
 
 const PublicRoute = ({ children }) => {
   const { token, tokenSetter } = useAuth();
   const location = useLocation();
 
-  // If no token exists, allow access to public routes
-  if (!token) return children;
-
-  try {
-    // Validate token expiration
-    const decoded = jwtDecode(token);
-    const currentTime = new Date().getTime() / 1000;
-
-    // If token is expired, clear it and allow access
-    if (decoded.exp < currentTime) {
+  useEffect(() => {
+    if (token && !isTokenValid(token)) {
       tokenSetter(null);
-      return children;
     }
+  }, [token, tokenSetter]);
 
-    // If valid token exists, redirect to home
-    // eslint-disable-next-line
-    return <Navigate to="/" replace state={{ from: location }} />;
-  } catch (error) {
-    console.log("token error", error);
-    tokenSetter(null);
-    return children;
-  }
+  if (!token || !isTokenValid(token)) return children;
+
+  return <Navigate to="/" replace state={{ from: location }} />;
 };
 
 export default PublicRoute;

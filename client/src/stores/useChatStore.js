@@ -64,13 +64,30 @@ const useChatStore = create((set, get) => {
         }
 
         get().socket.emit("joinRoom", chatObj.id);
-        set((state) => ({
-          messages: [
-            ...(data?.messages || []),
-            ...(state.pendingMessagesByRoom[chatObj.id] || []),
-          ],
-          loadingMessages: false,
-        }));
+        set((state) => {
+          const fetchedMessages = (data?.messages || []).map((msg) => ({
+            ...msg,
+            roomId: chatObj.id,
+          }));
+          const liveRoomMessages = state.messages.filter(
+            (msg) => msg.roomId === chatObj.id,
+          );
+          const pendingRoomMessages =
+            state.pendingMessagesByRoom[chatObj.id] || [];
+          const messagesById = new Map();
+
+          [...fetchedMessages, ...liveRoomMessages, ...pendingRoomMessages]
+            .sort(
+              (left, right) =>
+                new Date(left.createdAt) - new Date(right.createdAt),
+            )
+            .forEach((msg) => messagesById.set(msg._id, msg));
+
+          return {
+            messages: [...messagesById.values()],
+            loadingMessages: false,
+          };
+        });
 
         return data;
       } catch (error) {
@@ -426,15 +443,37 @@ const useChatStore = create((set, get) => {
       socket.on("message received", (newMessage) => {
         set((state) => {
           const isActiveChat = state.activeChatUser?.id === newMessage.roomId;
+          const pendingRoomMessages =
+            state.pendingMessagesByRoom[newMessage.roomId] || [];
+          const matchingPendingMessage = pendingRoomMessages.find(
+            (msg) =>
+              msg.pending &&
+              msg.content === newMessage.content &&
+              msg.sender?._id === newMessage.sender?._id,
+          );
           const hasMessage = state.messages.some(
             (msg) => msg._id === newMessage._id,
           );
 
           const updatedMessages = isActiveChat
-            ? hasMessage
-              ? state.messages
-              : [...state.messages, newMessage]
+            ? matchingPendingMessage
+              ? state.messages.map((msg) =>
+                  msg._id === matchingPendingMessage._id
+                    ? { ...newMessage, pending: false }
+                    : msg,
+                )
+              : hasMessage
+                ? state.messages
+                : [...state.messages, newMessage]
             : state.messages;
+          const pendingMessagesByRoom = matchingPendingMessage
+            ? {
+                ...state.pendingMessagesByRoom,
+                [newMessage.roomId]: pendingRoomMessages.filter(
+                  (msg) => msg._id !== matchingPendingMessage._id,
+                ),
+              }
+            : state.pendingMessagesByRoom;
 
           const updatedChats = state.chats
             .map((chat) => {
@@ -451,6 +490,7 @@ const useChatStore = create((set, get) => {
 
           return {
             messages: updatedMessages,
+            pendingMessagesByRoom,
             chats: updatedChats,
           };
         });
@@ -515,12 +555,16 @@ const useChatStore = create((set, get) => {
       });
 
       socket.on("user-stop-typing", (user) => {
-        set((state) => ({
-          typingUsers: state.typingUsers.filter(
+        set((state) => {
+          const typingUsers = state.typingUsers.filter(
             (u) => u.userId !== user.userId,
-          ),
-          isTyping: state.typingUsers.length > 1,
-        }));
+          );
+
+          return {
+            typingUsers,
+            isTyping: typingUsers.length > 0,
+          };
+        });
       });
 
       socket.on("chat-deleted", (data) => {

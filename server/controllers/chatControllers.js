@@ -84,7 +84,7 @@ const deleteChat = async (req, res, next) => {
     // For group chats, remove the user from members (soft delete)
     if (room.type === "direct") {
       // Delete all messages associated with this room
-      await Message.deleteMany({ roomId });
+      await Message.deleteMany({ room: roomId });
       // Delete the room
       await Room.findByIdAndDelete(roomId);
 
@@ -108,7 +108,7 @@ const deleteChat = async (req, res, next) => {
 
       // If no members left, delete the room
       if (room.members.length === 0) {
-        await Message.deleteMany({ roomId });
+        await Message.deleteMany({ room: roomId });
         await Room.findByIdAndDelete(roomId);
       } else {
         await room.save();
