@@ -46,11 +46,11 @@ export const Navbar = () => {
             >
               <Menu className="h-5 w-5 text-gray-500" />
             </Button>
-            <div className="flex items-center space-x-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-sm">
-                <MessageCircle className="h-5 w-5" />
+            <div className="flex items-center space-x-2.5">
+              <div className="baatein-logo-mark flex h-10 w-10 items-center justify-center">
+                <MessageCircle className="h-5 w-5" strokeWidth={1.8} />
               </div>
-              <span className="text-lg font-semibold tracking-normal text-slate-900">
+              <span className="text-lg font-semibold tracking-normal text-indigo-600">
                 Baatein
               </span>
             </div>
