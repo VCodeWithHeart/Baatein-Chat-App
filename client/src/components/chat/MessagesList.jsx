@@ -23,6 +23,7 @@ import { Input } from "../ui/input";
 const MessagesList = ({ messagesEndRef, searchState }) => {
   const { userData } = useAuth();
   const {
+    activeChatUser,
     messages,
     loadingMessages,
     isTyping,
@@ -150,17 +151,35 @@ const MessagesList = ({ messagesEndRef, searchState }) => {
   };
 
   return (
-    <div className="flex-1 overflow-y-auto p-4 bg-amber-50/60 custom-scrollbar">
-      {loadingMessages ? (
+    <div className="chat-backdrop flex-1 overflow-y-auto p-4 sidebar-scrollbar">
+      {!activeChatUser?.id ? (
+        <div className="flex h-full flex-col items-center justify-center px-6 text-center text-slate-500">
+          <div className="mb-5 flex items-center gap-3 opacity-70">
+            <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
+              <MessageCircle className="h-7 w-7" />
+            </div>
+            <span className="text-2xl font-semibold tracking-normal text-slate-700">
+              Baatein
+            </span>
+          </div>
+          <h2 className="text-base font-semibold text-slate-800">
+            Select a conversation
+          </h2>
+          <p className="mt-1 max-w-sm text-sm text-slate-500">
+            Choose a chat from the sidebar to view messages and continue the conversation.
+          </p>
+        </div>
+      ) : loadingMessages ? (
         <div className="flex justify-center py-8">
-          <div className="w-8 h-8 border-4 border-violet-600 border-t-transparent rounded-full animate-spin" />
+          <div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
         </div>
       ) : messages?.length === 0 ? (
-        <div className="flex flex-col items-center justify-center h-full text-muted-foreground opacity-60">
-          <div className="bg-amber-100 p-4 rounded-full mb-3">
-            <MessageCircle className="h-8 w-8 text-amber-600" />
+        <div className="flex h-full flex-col items-center justify-center text-slate-500">
+          <div className="mb-3 rounded-full border border-slate-200 bg-white p-4 shadow-sm">
+            <MessageCircle className="h-7 w-7 text-indigo-600" />
           </div>
-          <p className="text-sm font-medium">No messages yet. Say hello! 👋</p>
+          <p className="text-sm font-medium">No messages yet</p>
+          <p className="mt-1 text-xs text-slate-400">Start the conversation.</p>
         </div>
       ) : (
         messages.map((msg, index) => {
@@ -200,8 +219,8 @@ const MessagesList = ({ messagesEndRef, searchState }) => {
                       isSequence ? "invisible" : ""
                     }`}
                   >
-                    <div className="h-8 w-8 rounded-full bg-linear-to-br from-violet-100 to-purple-200 border border-white shadow-sm flex items-center justify-center">
-                      <span className="text-violet-700 font-bold text-xs uppercase">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-slate-100 shadow-sm">
+                      <span className="text-xs font-semibold uppercase text-slate-600">
                         {msg?.sender?.username?.charAt(0)}
                       </span>
                     </div>
@@ -214,15 +233,15 @@ const MessagesList = ({ messagesEndRef, searchState }) => {
                   }`}
                 >
                   <div
-                    className={`relative px-4 py-2 shadow-sm transition-all ${
+                    className={`relative px-4 py-2.5 shadow-sm transition-all ${
                       isCurrentUser
-                        ? "bg-violet-600 text-white rounded-2xl rounded-tr-sm"
-                        : "bg-white text-gray-800 border border-gray-100 rounded-2xl rounded-tl-sm"
+                        ? "bg-indigo-600 text-white rounded-lg rounded-tr-sm"
+                        : "bg-white text-slate-800 border border-slate-200 rounded-lg rounded-tl-sm"
                     }`}
                   >
                     {/* Username: Only show for others in group chats */}
                     {!isCurrentUser && !isSequence && (
-                      <span className="text-[11px] font-bold text-violet-600 block mb-1">
+                      <span className="mb-1 block text-[11px] font-semibold text-indigo-600">
                         {msg?.sender?.username}
                       </span>
                     )}
@@ -235,7 +254,7 @@ const MessagesList = ({ messagesEndRef, searchState }) => {
                           className={`min-h-10 text-sm border-none focus-visible:ring-1 focus-visible:ring-offset-0 ${
                             isCurrentUser
                               ? "bg-white/10 text-white placeholder:text-white/50 focus-visible:ring-white/30"
-                              : "bg-gray-50 text-black focus-visible:ring-violet-400"
+                              : "bg-slate-50 text-slate-900 focus-visible:ring-indigo-400"
                           }`}
                           value={editText}
                           onChange={(e) => setEditText(e.target.value)}
@@ -301,8 +320,8 @@ const MessagesList = ({ messagesEndRef, searchState }) => {
                           )}
                         </p>
                         <span
-                          className={`text-[10px] min-w-fit ${
-                            isCurrentUser ? "text-violet-200" : "text-gray-400"
+                          className={`min-w-fit text-[10px] ${
+                            isCurrentUser ? "text-indigo-100" : "text-slate-400"
                           }`}
                         >
                           {new Date(msg?.createdAt)?.toLocaleTimeString([], {
@@ -381,15 +400,15 @@ const MessagesList = ({ messagesEndRef, searchState }) => {
             </span>
             <div className="flex space-x-1">
               <span
-                className="w-1.5 h-1.5 bg-violet-400 rounded-full animate-bounce"
+                className="h-1.5 w-1.5 rounded-full bg-indigo-400 animate-bounce"
                 style={{ animationDelay: "0ms" }}
               />
               <span
-                className="w-1.5 h-1.5 bg-violet-400 rounded-full animate-bounce"
+                className="h-1.5 w-1.5 rounded-full bg-indigo-400 animate-bounce"
                 style={{ animationDelay: "150ms" }}
               />
               <span
-                className="w-1.5 h-1.5 bg-violet-400 rounded-full animate-bounce"
+                className="h-1.5 w-1.5 rounded-full bg-indigo-400 animate-bounce"
                 style={{ animationDelay: "300ms" }}
               />
             </div>

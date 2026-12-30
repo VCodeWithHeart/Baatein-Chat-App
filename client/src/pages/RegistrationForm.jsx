@@ -68,30 +68,21 @@ export function RegistrationForm() {
   }
 
   return (
-    <div className="min-h-[600px] flex items-center justify-center p-4">
-      <Card className="w-full max-w-md border border-neutral-200 shadow-xl overflow-hidden relative">
-        {/* Decorative background elements */}
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-30" />
-        <div className="absolute -top-20 -right-20 w-40 h-40 bg-primary/10 rounded-full blur-3xl" />
-        <div className="absolute -bottom-20 -left-20 w-40 h-40 bg-purple-400/10 rounded-full blur-3xl" />
+    <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
+      <Card className="relative w-full max-w-md overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg">
+        <div className="border-b border-slate-200 px-6 py-5">
+          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
+            Register
+          </p>
+          <h1 className="text-2xl font-semibold text-slate-900">
+            Create account
+          </h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Join Baatein and start chatting
+          </p>
+        </div>
 
-        <div className="relative z-10">
-          <div className="bg-gradient-to-r from-primary/90 to-primary p-6 text-center">
-            {/* Header Badge */}
-            <div className="inline-block px-4 py-2 rounded-xl bg-white flex-shrink-0 mx-auto mb-3">
-              <span className="text-black text-xl font-bold tracking-tight">
-                Register
-              </span>
-            </div>
-            <h1 className="text-2xl md:text-3xl font-bold text-black">
-              Create Account
-            </h1>
-            <p className="text-stone-600 mt-1">
-              Join us and start your journey today
-            </p>
-          </div>
-
-          <div className="p-6 md:p-8">
+        <div className="p-6 md:p-8">
             <Form {...form}>
               <form
                 onSubmit={form.handleSubmit(onSubmit)}
@@ -304,10 +295,9 @@ export function RegistrationForm() {
               </p>
             </div>
           </div>
-        </div>
-      </Card>
-    </div>
-  );
+        </Card>
+      </div>
+    );
 }
 
 // Helper component for password requirements

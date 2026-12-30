@@ -43,11 +43,11 @@ const MessageInput = ({ messagesEndRef }) => {
   }, []);
 
   return (
-    <div className="border-t p-4 bg-card/70 relative">
+    <div className="relative border-t border-slate-200 bg-white px-4 py-3">
       {showEmojiPicker && (
         <div
           ref={emojiRef}
-          className="absolute bottom-20 left-4 z-50 shadow-xl rounded-xl"
+          className="absolute bottom-20 left-4 z-50 overflow-hidden rounded-lg border border-slate-200 shadow-xl"
         >
           <EmojiPicker
             onEmojiClick={onEmojiClick}
@@ -58,27 +58,29 @@ const MessageInput = ({ messagesEndRef }) => {
           />
         </div>
       )}
-      <div className="flex items-end space-x-2 max-w-3xl mx-auto">
+      <div className="mx-auto flex max-w-3xl items-end gap-2">
         <Button
           variant="ghost"
-          className={`text-muted-foreground hover:text-yellow-400 hover:bg-yellow-50 rounded-full h-12 w-12 cursor-pointer ${
-            showEmojiPicker ? "text-yellow-500 bg-yellow-100" : ""
+          size="icon"
+          className={`h-11 w-11 rounded-md text-slate-500 hover:bg-slate-100 hover:text-indigo-600 ${
+            showEmojiPicker ? "bg-indigo-50 text-indigo-600" : ""
           }`}
           onClick={() => setShowEmojiPicker(!showEmojiPicker)}
         >
-          <Smile className="h-8 w-8" />
+          <Smile className="h-5 w-5" />
         </Button>
         <Button
           variant="ghost"
-          className="text-muted-foreground hover:text-blue-500 hover:bg-blue-50 h-12 w-12 rounded-full cursor-pointer"
+          size="icon"
+          className="h-11 w-11 rounded-md text-slate-500 hover:bg-slate-100 hover:text-indigo-600"
         >
-          <Paperclip className="h-6 w-6" />
+          <Paperclip className="h-5 w-5" />
         </Button>
 
-        <div className="flex-1 min-w-0">
+        <div className="min-w-0 flex-1">
           <Textarea
-            placeholder="Type your message..."
-            className="min-h-[44px] bg-background/80 max-h-[200px]"
+            placeholder="Type a message..."
+            className="max-h-[200px] min-h-11 resize-none rounded-md border-slate-300 bg-slate-50 px-3 py-3 focus-visible:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-100"
             value={message}
             onChange={handleWriteMessage}
             onKeyDown={(e) => {
@@ -92,7 +94,7 @@ const MessageInput = ({ messagesEndRef }) => {
 
         <Button
           size="icon"
-          className="bg-black/80 text-white rounded-full w-11 h-11 cursor-pointer hover:bg-black"
+          className="h-11 w-11 rounded-md bg-indigo-600 text-white shadow-sm hover:bg-indigo-700"
           onClick={handleSend}
         >
           <SendHorizontal className="h-5 w-5" />

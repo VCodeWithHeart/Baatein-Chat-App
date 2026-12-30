@@ -68,13 +68,13 @@ const ConversationSidebar = () => {
     <aside
       className={`${
         sidebarOpen ? "translate-x-0" : "-translate-x-full"
-      } md:translate-x-0 transition-transform duration-300 ease-in-out border-r bg-white w-full md:w-80 lg:w-96 flex flex-col h-full fixed md:static z-40`}
+      } md:translate-x-0 transition-transform duration-300 ease-in-out border-r border-slate-200 bg-white w-full md:w-80 lg:w-96 flex flex-col h-full fixed md:static z-40`}
     >
       {/* Header Section */}
-      <div className="p-4 border-b border-gray-200 bg-gray-50">
-        <h2 className="text-lg font-semibold flex items-center text-gray-800">
-          <MessageCircle className="mr-2 h-5 w-5 text-primary" />
-          Your Conversations
+      <div className="border-b border-slate-200 px-5 py-4">
+        <h2 className="flex items-center text-base font-semibold text-slate-900">
+          <MessageCircle className="mr-2 h-5 w-5 text-indigo-600" />
+          Conversations
         </h2>
       </div>
 
@@ -125,22 +125,22 @@ const ConversationSidebar = () => {
                 <div
                   key={i}
                   className={cn(
-                    "cursor-pointer transition-colors duration-200 group relative",
+                    "group relative cursor-pointer border-l-[3px] transition-colors duration-150",
                     String(activeChatUser?.id || activeChatUser?._id) ===
                       String(chatObj?.id || chatObj?._id)
-                      ? "bg-gray-50 border-l-4 border-black"
-                      : "hover:bg-gray-50",
+                      ? "border-indigo-600 bg-indigo-50/70"
+                      : "border-transparent hover:bg-slate-50",
                   )}
                   onClick={() => handleInitializeChat(chatObj)}
                 >
-                  <div className="p-4 flex items-center gap-4">
+                  <div className="p-4 flex items-center gap-3">
                     <div className="relative shrink-0">
-                      <Avatar className="w-12 h-12 border border-gray-200">
+                      <Avatar className="w-11 h-11 border border-slate-200">
                         <AvatarImage
                           src={chatObj?.avatar}
                           alt={chatObj?.name}
                         />
-                        <AvatarFallback className="font-medium bg-gray-100 text-gray-700">
+                        <AvatarFallback className="font-medium bg-slate-100 text-slate-700">
                           {chatObj?.name?.[0]?.toUpperCase() || "?"}
                         </AvatarFallback>
                       </Avatar>
@@ -183,11 +183,11 @@ const ConversationSidebar = () => {
                     </div>
 
                     <div className="flex-1 min-w-0 overflow-hidden">
-                      <h3 className="font-medium text-gray-800 truncate mb-1">
+                      <h3 className="font-medium text-slate-900 truncate mb-1">
                         {chatObj?.name}
                       </h3>
 
-                      <p className="text-sm text-gray-500 truncate">
+                      <p className="text-sm text-slate-500 truncate">
                         {chatObj?.lastMessage?.content || "No messages yet"}
                       </p>
                     </div>
@@ -248,9 +248,9 @@ const ConversationSidebar = () => {
       </div>
 
       {/* Start Group Chat Button */}
-      <div className="p-4 border-t border-gray-200 bg-white">
+      <div className="p-4 border-t border-slate-200 bg-white">
         <Button
-          className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 transition-all duration-200"
+          className="w-full rounded-md bg-indigo-600 py-2.5 font-medium text-white shadow-sm hover:bg-indigo-700"
           onClick={() => setShowGroupModal(true)}
         >
           <span className="mr-2">+</span> Start Group Chat

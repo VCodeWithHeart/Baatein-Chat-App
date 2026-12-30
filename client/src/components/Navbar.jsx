@@ -33,9 +33,9 @@ export const Navbar = () => {
   };
 
   return (
-    <nav className="border-b border-gray-200 bg-white/80 backdrop-blur-sm sticky top-0 z-50">
+    <nav className="sticky top-0 z-50 border-b border-slate-200 bg-white">
       <div className="mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
+        <div className="flex h-16 items-center justify-between">
           {/* Logo Section */}
           <div className="flex items-center space-x-2">
             <Button
@@ -47,10 +47,10 @@ export const Navbar = () => {
               <Menu className="h-5 w-5 text-gray-500" />
             </Button>
             <div className="flex items-center space-x-2">
-              <div className="bg-primary/10 rounded-lg">
-                <MessageCircle className="h-5 w-5 text-primary" />
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-sm">
+                <MessageCircle className="h-5 w-5" />
               </div>
-              <span className="text-lg font-semibold text-gray-800">
+              <span className="text-lg font-semibold tracking-normal text-slate-900">
                 Baatein
               </span>
             </div>
@@ -94,15 +94,10 @@ export const Navbar = () => {
                 {/* Header Section */}
                 <DropdownMenuLabel className="font-normal p-3">
                   <div className="flex items-center gap-3">
-                    {/* User Avatar with Gradient */}
-                    <div className="h-11 w-11 rounded-full bg-linear-to-tr from-violet-500 to-purple-600 p-0.5 shadow-md">
-                      <div className="h-full w-full rounded-full bg-white flex items-center justify-center">
-                        <div className="h-full w-full rounded-full bg-linear-to-tr from-violet-100 to-purple-50 flex items-center justify-center">
-                          <span className="font-bold text-lg text-violet-600">
-                            {userData?.username?.charAt(0).toUpperCase()}
-                          </span>
-                        </div>
-                      </div>
+                    <div className="flex h-11 w-11 items-center justify-center rounded-full border border-indigo-100 bg-indigo-50 text-indigo-700">
+                      <span className="text-base font-semibold">
+                        {userData?.username?.charAt(0).toUpperCase()}
+                      </span>
                     </div>
 
                     {/* User Info */}

@@ -46,7 +46,7 @@ const ChatArea = () => {
   }, [message, activeChatUser?.id, userData]);
 
   return (
-    <main className="flex-1 flex flex-col min-h-0 overflow-hidden bg-card/30 backdrop-blur-sm">
+    <main className="flex min-h-0 flex-1 flex-col overflow-hidden bg-slate-50">
       {/* Chat Header */}
       {activeChatUser?.id && (
         <ChatHeader searchState={searchState} setSearchState={setSearchState} />

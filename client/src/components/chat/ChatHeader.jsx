@@ -76,13 +76,13 @@ const ChatHeader = ({ searchState, setSearchState }) => {
 
   return (
     <>
-      <div className="border-b border-gray-200 dark:border-gray-700 p-3 bg-white backdrop-blur-sm">
+      <div className="border-b border-slate-200 bg-white px-4 py-3">
         <div className="flex items-center justify-between">
           {/* Left Section - User Info */}
-          <div className="flex items-center space-x-3 min-w-0">
+          <div className="flex min-w-0 items-center space-x-3">
             {/* Avatar */}
             <div className="relative">
-              <div className="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center text-blue-600 dark:text-blue-300 font-medium">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full border border-indigo-100 bg-indigo-50 text-sm font-semibold text-indigo-700">
                 {activeChatUser?.name
                   ?.split(" ")
                   .map((word) => word[0])
@@ -95,20 +95,20 @@ const ChatHeader = ({ searchState, setSearchState }) => {
             {/* User Details */}
             <div className="min-w-0">
               <div className="flex items-center space-x-2">
-                <h1 className="font-bold text-lg truncate max-w-[180px]">
+                <h1 className="truncate text-base font-semibold text-slate-900 max-w-[180px]">
                   {activeChatUser?.name || "User"}
                 </h1>
 
                 {activeChatUser?.type.includes("group") && (
-                  <span className="bg-blue-500 text-white text-xs px-2 py-0.5 rounded-full font-medium">
+                  <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700">
                     Group
                   </span>
                 )}
               </div>
 
-              <div className="flex items-center mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+              <div className="mt-0.5 flex items-center text-xs text-slate-500">
                 <span
-                  className={`w-1.5 h-1.5 rounded-full mr-1.5 ${
+                  className={`mr-1.5 h-1.5 w-1.5 rounded-full ${
                     onlineStatus === "green"
                       ? "bg-green-500"
                       : onlineStatus === "blue"
