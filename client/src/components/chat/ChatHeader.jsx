@@ -332,33 +332,36 @@ const ChatHeader = ({ searchState, setSearchState }) => {
             {/* Members List */}
             <div className="space-y-1">
               {activeChatUser?.members && activeChatUser.members.length > 0 ? (
-                activeChatUser.members.map((member, idx) => (
-                  <div
-                    key={idx}
-                    className="group flex items-center gap-3 rounded-md p-3 transition-colors hover:bg-slate-50"
-                  >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-sm font-medium text-indigo-600">
-                      {member?.username?.charAt(0)?.toUpperCase() || "?"}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="truncate font-medium text-slate-800">
-                        {member?.username || "Unknown"}
-                      </p>
-                      <p className="truncate text-xs text-slate-500">
-                        {member?.email || "Member"}
-                      </p>
-                    </div>
-                    {member?._id !== userData?._id && (
-                      <button
-                        onClick={(e) => handleMemberChatClick(e, member)}
-                        className="flex h-9 w-9 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-indigo-600 cursor-pointer"
-                        title="Chat"
-                      >
-                        <MessageCircle className="h-5 w-5" />
-                      </button>
-                    )}
-                  </div>
-                ))
+                activeChatUser.members.map((member, idx) => {
+                  const isCurrentUser = member?._id === userData?._id;
+
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      disabled={isCurrentUser}
+                      onClick={(event) => handleMemberChatClick(event, member)}
+                      className="group flex w-full items-center gap-3 rounded-md p-3 text-left transition-colors enabled:cursor-pointer enabled:hover:bg-slate-50 disabled:cursor-default"
+                    >
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-sm font-medium text-indigo-600">
+                        {member?.username?.charAt(0)?.toUpperCase() || "?"}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="truncate font-medium text-slate-800">
+                          {member?.username || "Unknown"}
+                        </p>
+                        <p className="truncate text-xs text-slate-500">
+                          {member?.email || "Member"}
+                        </p>
+                      </div>
+                      {!isCurrentUser && (
+                        <span className="flex h-9 w-9 items-center justify-center rounded-md text-slate-500 transition-colors group-hover:bg-slate-100 group-hover:text-indigo-600">
+                          <MessageCircle className="h-5 w-5" />
+                        </span>
+                      )}
+                    </button>
+                  );
+                })
               ) : (
                 <p className="text-center text-gray-500 py-4">No members</p>
               )}
