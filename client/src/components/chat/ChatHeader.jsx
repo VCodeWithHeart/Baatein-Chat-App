@@ -63,12 +63,13 @@ const ChatHeader = ({ searchState, setSearchState }) => {
     setShowEditModal(false);
   };
 
-  // start a direct chat with a member and close modal
+  // Start a direct chat and close the group modal before the active chat changes.
   const handleMemberChatClick = async (e, member) => {
     e.stopPropagation();
+    setShowMembersModal(false);
+
     try {
       await startChatHandler(userData, member);
-      setShowMembersModal(false);
     } catch (err) {
       console.error("Failed to open chat with member:", err);
     }
