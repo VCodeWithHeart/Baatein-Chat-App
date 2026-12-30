@@ -131,8 +131,10 @@ const editGroupName = async (req, res, next) => {
     const currentUserId = req.user._id;
 
     // Validate input
-    if (!newName || newName.trim().length === 0) {
-      return res.status(400).json({ message: "Group name cannot be empty" });
+    if (!newName || newName.trim().length < 3 || newName.trim().length > 50) {
+      return res
+        .status(400)
+        .json({ message: "Group name must be between 3 and 50 characters" });
     }
 
     // Find the room

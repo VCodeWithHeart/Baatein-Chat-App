@@ -30,13 +30,14 @@ const GlobalModals = () => {
   };
 
   const handleConfirmEditGroupName = async () => {
-    if (!editGroupModal.newName || editGroupModal.newName.trim().length === 0) {
+    const trimmedName = editGroupModal.newName?.trim() || "";
+    if (trimmedName.length < 3 || trimmedName.length > 50) {
       return;
     }
 
     try {
       setEditingGroupId(editGroupModal.chatId);
-      await editGroupNameHandler(editGroupModal.chatId, editGroupModal.newName);
+      await editGroupNameHandler(editGroupModal.chatId, trimmedName);
       closeEditModal();
     } catch (error) {
       console.error("Failed to edit group name:", error);
@@ -155,8 +156,20 @@ const GlobalModals = () => {
               type="text"
               value={editGroupModal.newName || ""}
               onChange={(e) => setEditModalName(e.target.value)}
+              maxLength={50}
               className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent mb-6"
             />
+            <p
+              className={`text-xs -mt-4 mb-6 ${
+                (editGroupModal.newName?.trim().length || 0) < 3
+                  ? "text-red-500"
+                  : "text-gray-500"
+              }`}
+            >
+              {(editGroupModal.newName?.trim().length || 0) < 3
+                ? "Group name must be at least 3 characters"
+                : `${editGroupModal.newName.length} / 50 characters`}
+            </p>
 
             {/* Buttons */}
             <div className="flex gap-3 justify-end">
@@ -170,7 +183,8 @@ const GlobalModals = () => {
                 onClick={handleConfirmEditGroupName}
                 disabled={
                   editingGroupId === editGroupModal.chatId ||
-                  !editGroupModal.newName?.trim()
+                  (editGroupModal.newName?.trim().length || 0) < 3 ||
+                  editGroupModal.newName?.length > 50
                 }
                 className="px-6 py-2.5 text-white bg-blue-600 hover:bg-blue-700 rounded-lg font-medium transition-colors disabled:opacity-50 flex items-center gap-2"
               >

@@ -36,10 +36,11 @@ const ChatHeader = ({ searchState, setSearchState }) => {
   const [isEditing, setIsEditing] = useState(false);
 
   const handleEditGroupName = async () => {
-    if (!newGroupName.trim()) return;
+    const trimmedName = newGroupName.trim();
+    if (trimmedName.length < 3 || trimmedName.length > 50) return;
     setIsEditing(true);
     try {
-      await editGroupNameHandler(activeChatUser?.id, newGroupName);
+      await editGroupNameHandler(activeChatUser?.id, trimmedName);
       setShowEditModal(false);
     } catch (error) {
       console.error("Failed to edit group name:", error);
@@ -397,6 +398,7 @@ const ChatHeader = ({ searchState, setSearchState }) => {
                 value={newGroupName}
                 onChange={(e) => setNewGroupName(e.target.value)}
                 placeholder="Enter new group name"
+                maxLength={50}
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-gray-50 hover:bg-white"
                 onKeyPress={(e) => {
                   if (e.key === "Enter") {
@@ -404,8 +406,16 @@ const ChatHeader = ({ searchState, setSearchState }) => {
                   }
                 }}
               />
-              <p className="text-xs text-gray-500 mt-2">
-                {newGroupName?.length || 0} / 50 characters
+              <p
+                className={`text-xs mt-2 ${
+                  newGroupName.trim().length < 3
+                    ? "text-red-500"
+                    : "text-gray-500"
+                }`}
+              >
+                {newGroupName.trim().length < 3
+                  ? "Group name must be at least 3 characters"
+                  : `${newGroupName.length} / 50 characters`}
               </p>
             </div>
 
@@ -419,7 +429,11 @@ const ChatHeader = ({ searchState, setSearchState }) => {
               </button>
               <button
                 onClick={handleEditGroupName}
-                disabled={isEditing || !newGroupName?.trim()}
+                disabled={
+                  isEditing ||
+                  newGroupName.trim().length < 3 ||
+                  newGroupName.length > 50
+                }
                 className="px-6 py-2.5 text-white bg-blue-600 hover:bg-blue-700 rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
               >
                 {isEditing && (

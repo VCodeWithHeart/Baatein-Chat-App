@@ -122,21 +122,23 @@ export const Navbar = () => {
                 </div>
 
                 {/* Menu Items */}
-                <div className="px-1 space-y-1">
-                  <DropdownMenuItem className="cursor-pointer rounded-xl py-2.5 px-3 text-gray-700 focus:bg-gray-50 focus:text-violet-900 transition-all duration-200 group">
-                    <div className="bg-gray-50 group-focus:bg-violet-100 border border-gray-100 group-focus:border-violet-200 p-2 rounded-lg mr-3 transition-colors">
-                      <Users className="h-4 w-4 text-gray-500 group-focus:text-violet-600" />
-                    </div>
-                    <span className="font-medium text-sm">Profile</span>
-                  </DropdownMenuItem>
+                {/*
+                  <div className="px-1 space-y-1">
+                    <DropdownMenuItem className="cursor-pointer rounded-xl py-2.5 px-3 text-gray-700 focus:bg-gray-50 focus:text-violet-900 transition-all duration-200 group">
+                      <div className="bg-gray-50 group-focus:bg-violet-100 border border-gray-100 group-focus:border-violet-200 p-2 rounded-lg mr-3 transition-colors">
+                        <Users className="h-4 w-4 text-gray-500 group-focus:text-violet-600" />
+                      </div>
+                      <span className="font-medium text-sm">Profile</span>
+                    </DropdownMenuItem>
 
-                  <DropdownMenuItem className="cursor-pointer rounded-xl py-2.5 px-3 text-gray-700 focus:bg-gray-50 focus:text-violet-900 transition-all duration-200 group">
-                    <div className="bg-gray-50 group-focus:bg-violet-100 border border-gray-100 group-focus:border-violet-200 p-2 rounded-lg mr-3 transition-colors">
-                      <Settings className="h-4 w-4 text-gray-500 group-focus:text-violet-600" />
-                    </div>
-                    <span className="font-medium text-sm">Settings</span>
-                  </DropdownMenuItem>
-                </div>
+                    <DropdownMenuItem className="cursor-pointer rounded-xl py-2.5 px-3 text-gray-700 focus:bg-gray-50 focus:text-violet-900 transition-all duration-200 group">
+                      <div className="bg-gray-50 group-focus:bg-violet-100 border border-gray-100 group-focus:border-violet-200 p-2 rounded-lg mr-3 transition-colors">
+                        <Settings className="h-4 w-4 text-gray-500 group-focus:text-violet-600" />
+                      </div>
+                      <span className="font-medium text-sm">Settings</span>
+                    </DropdownMenuItem>
+                  </div>
+                */}
 
                 <div className="px-1">
                   <DropdownMenuSeparator className="bg-gray-100 my-1" />
