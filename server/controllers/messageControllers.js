@@ -5,7 +5,7 @@ const Room = require("../models/Room");
 
 const sendMessage = async (req, res) => {
   try {
-    const { roomId, content } = req.body;
+    const { roomId, content, clientMessageId } = req.body;
     const userId = req.user._id;
     console.log("userId", userId);
 
@@ -33,6 +33,7 @@ const sendMessage = async (req, res) => {
       room: roomId,
       sender: userId,
       content: content.trim(),
+      clientMessageId,
     });
 
     await message.save();
@@ -47,6 +48,7 @@ const sendMessage = async (req, res) => {
 
     const broadcastMessage = {
       _id: message._id,
+      clientMessageId: message.clientMessageId,
       content: message.content,
       sender: message.sender,
       roomId,
@@ -137,7 +139,16 @@ const editMessage = async (req, res) => {
       return res.status(404).json({ message: "Message not found" });
     }
 
-    // 2. Check permissions (only sender can edit)
+    // 2. Check permissions (message sender and current room member)
+    const room = await Room.findOne({
+      _id: message.room,
+      members: userId,
+    });
+
+    if (!room) {
+      return res.status(403).json({ message: "You are not in this chat" });
+    }
+
     if (message.sender.toString() !== userId.toString()) {
       return res
         .status(403)

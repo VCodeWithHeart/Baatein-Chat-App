@@ -17,6 +17,12 @@ const messageSchema = new mongoose.Schema(
       type: String,
       trim: true,
     },
+    clientMessageId: {
+      type: String,
+      trim: true,
+      sparse: true,
+      unique: true,
+    },
     isEdited: {
       type: Boolean,
       default: false,

@@ -112,6 +112,10 @@ const deleteChat = async (req, res, next) => {
         await Room.findByIdAndDelete(roomId);
       } else {
         await room.save();
+        req.app.get("io").to(roomId).emit("chat-member-left", {
+          roomId,
+          userId: currentUserId.toString(),
+        });
       }
 
       res.status(200).json({

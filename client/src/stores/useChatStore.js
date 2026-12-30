@@ -48,6 +48,8 @@ const useChatStore = create((set, get) => {
       // Select the requested chat immediately so late responses cannot win.
       set({
         activeChatUser: chatObj,
+        typingUsers: [],
+        isTyping: false,
         loadingMessages: true,
         messagesLoadingError: null,
       });
@@ -166,7 +168,7 @@ const useChatStore = create((set, get) => {
         },
       }));
 
-      const payload = { roomId, content };
+      const payload = { roomId, content, clientMessageId: tempId };
 
       try {
         const response = await sendMsgApi(payload);
@@ -174,9 +176,13 @@ const useChatStore = create((set, get) => {
 
         // Replace the temporary ID with the persisted server message.
         set((state) => {
-          const pendingMessages = (
-            state.pendingMessagesByRoom[roomId] || []
-          ).filter((msg) => msg._id !== tempId);
+          const isActiveRoom = state.activeChatUser?.id === roomId;
+          const roomMessages = state.pendingMessagesByRoom[roomId] || [];
+          const pendingMessages = isActiveRoom
+            ? roomMessages.filter((msg) => msg._id !== tempId)
+            : roomMessages.map((msg) =>
+                msg._id === tempId ? { ...data, pending: false } : msg,
+              );
 
           return {
             messages: state.messages.map((msg) =>
@@ -247,13 +253,20 @@ const useChatStore = create((set, get) => {
         const response = await sendMsgApi({
           roomId: failedMessage.roomId,
           content: failedMessage.content,
+          clientMessageId: failedMessage._id,
         });
         const data = response.data;
 
         set((state) => {
-          const pendingMessages = (
-            state.pendingMessagesByRoom[failedMessage.roomId] || []
-          ).filter((msg) => msg._id !== messageId);
+          const isActiveRoom =
+            state.activeChatUser?.id === failedMessage.roomId;
+          const roomMessages =
+            state.pendingMessagesByRoom[failedMessage.roomId] || [];
+          const pendingMessages = isActiveRoom
+            ? roomMessages.filter((msg) => msg._id !== messageId)
+            : roomMessages.map((msg) =>
+                msg._id === messageId ? { ...data, pending: false } : msg,
+              );
 
           return {
             messages: state.messages.map((msg) =>
@@ -348,16 +361,23 @@ const useChatStore = create((set, get) => {
 
         const { activeChatUser } = get();
 
-        // Update local state
+        // Update local state and discard retryable messages for the removed room.
         set((state) => {
           const updatedChats = state.chats.filter((chat) => chat.id !== roomId);
+          const pendingMessagesByRoom = { ...state.pendingMessagesByRoom };
+          delete pendingMessagesByRoom[roomId];
 
           return {
             chats: updatedChats,
-            // If the deleted chat was active, reset it
             activeChatUser:
               activeChatUser?.id === roomId ? null : activeChatUser,
-            messages: activeChatUser?.id === roomId ? [] : state.messages,
+            messages:
+              activeChatUser?.id === roomId
+                ? []
+                : state.messages.filter((msg) => msg.roomId !== roomId),
+            pendingMessagesByRoom,
+            typingUsers: [],
+            isTyping: false,
           };
         });
 
@@ -430,6 +450,15 @@ const useChatStore = create((set, get) => {
       if (socket.connected) {
         socket.disconnect();
       }
+
+      set({
+        activeChatUser: null,
+        messages: [],
+        pendingMessagesByRoom: {},
+        typingUsers: [],
+        isTyping: false,
+        onlineUsers: [],
+      });
     },
 
     // WebSocket event handlers
@@ -446,31 +475,30 @@ const useChatStore = create((set, get) => {
           const pendingRoomMessages =
             state.pendingMessagesByRoom[newMessage.roomId] || [];
           const matchingPendingMessage = pendingRoomMessages.find(
-            (msg) =>
-              msg.pending &&
-              msg.content === newMessage.content &&
-              msg.sender?._id === newMessage.sender?._id,
+            (msg) => msg.pending && msg._id === newMessage.clientMessageId,
           );
           const hasMessage = state.messages.some(
             (msg) => msg._id === newMessage._id,
           );
 
-          const updatedMessages = isActiveChat
-            ? matchingPendingMessage
-              ? state.messages.map((msg) =>
-                  msg._id === matchingPendingMessage._id
-                    ? { ...newMessage, pending: false }
-                    : msg,
-                )
-              : hasMessage
+          const updatedMessages = matchingPendingMessage
+            ? state.messages.map((msg) =>
+                msg._id === matchingPendingMessage._id
+                  ? { ...newMessage, pending: false }
+                  : msg,
+              )
+            : isActiveChat
+              ? hasMessage
                 ? state.messages
                 : [...state.messages, newMessage]
-            : state.messages;
+              : state.messages;
           const pendingMessagesByRoom = matchingPendingMessage
             ? {
                 ...state.pendingMessagesByRoom,
-                [newMessage.roomId]: pendingRoomMessages.filter(
-                  (msg) => msg._id !== matchingPendingMessage._id,
+                [newMessage.roomId]: pendingRoomMessages.map((msg) =>
+                  msg._id === matchingPendingMessage._id
+                    ? { ...newMessage, pending: false }
+                    : msg,
                 ),
               }
             : state.pendingMessagesByRoom;
@@ -567,6 +595,22 @@ const useChatStore = create((set, get) => {
         });
       });
 
+      socket.on("chat-member-left", (data) => {
+        set((state) => ({
+          chats: state.chats.map((chat) =>
+            chat.id === data?.roomId
+              ? {
+                  ...chat,
+                  members: (chat.members || []).filter(
+                    (member) =>
+                      (member?._id || member)?.toString() !== data?.userId,
+                  ),
+                }
+              : chat,
+          ),
+        }));
+      });
+
       socket.on("chat-deleted", (data) => {
         set((state) => {
           const updatedChats = state.chats.filter(
@@ -614,6 +658,7 @@ const useChatStore = create((set, get) => {
       socket.off("message received");
       socket.off("message-deleted");
       socket.off("message-updated");
+      socket.off("chat-member-left");
       socket.off("chat-deleted");
       socket.off("group-name-updated");
       socket.off("user-typing");

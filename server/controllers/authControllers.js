@@ -2,16 +2,47 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const userModel = require("../models/User");
 
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+
 const registerUser = async (req, res) => {
   try {
     const { username, email, password, confirmPassword } = req.body;
 
-    if (!username || !email || !password || !confirmPassword) {
+    const normalizedEmail = email?.trim().toLowerCase();
+    const normalizedUsername = username?.trim();
+
+    if (
+      !normalizedUsername ||
+      !normalizedEmail ||
+      !password ||
+      !confirmPassword
+    ) {
       return res.status(400).json({ message: "Please fill in all fields" });
     }
 
+    if (normalizedUsername.length < 2) {
+      return res
+        .status(400)
+        .json({ message: "Name must be at least 2 characters" });
+    }
+
+    if (!emailRegex.test(normalizedEmail)) {
+      return res.status(400).json({ message: "Invalid email address" });
+    }
+
+    if (!passwordRegex.test(password)) {
+      return res.status(400).json({
+        message: "Password must contain uppercase, lowercase, and a number",
+      });
+    }
+
+    if (password !== confirmPassword) {
+      return res.status(400).json({ message: "Passwords do not match" });
+    }
+
     const existingUser = await userModel.findOne({
-      $or: [{ email }, { username }],
+      $or: [{ email: normalizedEmail }, { username: normalizedUsername }],
     });
 
     if (existingUser) {
@@ -21,8 +52,8 @@ const registerUser = async (req, res) => {
     const passwordHash = await bcrypt.hash(password, 10);
 
     const user = await userModel.create({
-      username,
-      email,
+      username: normalizedUsername,
+      email: normalizedEmail,
       password: passwordHash,
     });
 
@@ -31,7 +62,7 @@ const registerUser = async (req, res) => {
       process.env.JWT_SECRET,
       {
         expiresIn: "7d",
-      }
+      },
     );
 
     return res.status(201).json({
@@ -52,12 +83,17 @@ const registerUser = async (req, res) => {
 const loginUser = async (req, res) => {
   try {
     const { email, password } = req.body;
+    const normalizedEmail = email?.trim().toLowerCase();
 
-    if (!email || !password) {
+    if (!normalizedEmail || !password) {
       return res.status(400).json({ message: "Please fill in all fields" });
     }
 
-    const user = await userModel.findOne({ email });
+    if (!emailRegex.test(normalizedEmail)) {
+      return res.status(400).json({ message: "Invalid email address" });
+    }
+
+    const user = await userModel.findOne({ email: normalizedEmail });
 
     if (!user) {
       return res.status(400).json({ message: "User not found" });
@@ -72,7 +108,7 @@ const loginUser = async (req, res) => {
     const token = jwt.sign(
       { userId: user._id, username: user.username, email: user.email },
       process.env.JWT_SECRET,
-      { expiresIn: "7d" }
+      { expiresIn: "7d" },
     );
 
     return res.status(200).json({
