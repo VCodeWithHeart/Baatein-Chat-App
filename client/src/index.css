@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+button,
+button:not(:disabled) {
+  cursor: pointer;
+}
+
 /* For the entire scrollbar */
 ::-webkit-scrollbar {
   width: 7px; /* Adjust the width */

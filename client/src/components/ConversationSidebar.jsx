@@ -218,13 +218,13 @@ const ConversationSidebar = () => {
                       {openMenuId === chatObj.id && (
                         <div
                           data-menu-content
-                          className="absolute right-0 mt-1 w-40 bg-white border border-gray-200 rounded-lg shadow-lg z-50"
+                          className="absolute right-0 mt-1 w-56 bg-white border border-gray-200 rounded-lg shadow-lg z-50"
                         >
                           {/* Edit Group Name - Only for groups */}
                           {chatObj.isGroup && (
                             <button
                               onClick={(e) => handleOpenEdit(e, chatObj)}
-                              className="w-full px-4 py-2 text-left text-blue-600 hover:bg-blue-50 flex items-center gap-2 rounded-t-lg transition-colors"
+                              className="w-full px-4 py-2 text-left text-sm text-blue-600 hover:bg-blue-50 flex items-center gap-2 whitespace-nowrap rounded-t-lg transition-colors"
                             >
                               <Edit2 size={16} />
                               Edit Group Name
@@ -233,7 +233,7 @@ const ConversationSidebar = () => {
 
                           <button
                             onClick={(e) => handleOpenDelete(e, chatObj)}
-                            className={`w-full px-4 py-2 text-left text-red-600 hover:bg-red-50 flex items-center gap-2 transition-colors ${
+                            className={`w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50 flex items-center gap-2 whitespace-nowrap transition-colors ${
                               chatObj.isGroup ? "rounded-b-lg" : "rounded-lg"
                             }`}
                           >

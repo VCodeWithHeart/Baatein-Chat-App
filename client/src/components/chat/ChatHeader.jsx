@@ -362,31 +362,29 @@ const ChatHeader = ({ searchState, setSearchState }) => {
           onClick={handleCloseEditModal}
         >
           <div
-            className="bg-white rounded-2xl shadow-2xl p-8 max-w-sm mx-4 transform transition-all"
+            className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-lg mx-4 transform transition-all"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Icon */}
-            <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-4">
-              <Edit2 size={24} className="text-blue-600" />
-            </div>
-
             {/* Header */}
-            <div className="flex items-center justify-between mb-2">
-              <h2 className="text-2xl font-bold text-gray-900">
-                Edit Group Name
-              </h2>
+            <div className="flex items-center mb-6">
+              <div className="w-12 bg-blue-100 rounded-full flex items-center justify-center shrink-0 mr-3 self-stretch min-h-12">
+                <Edit2 size={24} className="text-blue-600" />
+              </div>
+              <div className="min-w-0">
+                <h2 className="text-2xl font-bold text-gray-900">
+                  Edit Group Name
+                </h2>
+                <p className="text-gray-600 text-sm">
+                  Update your group name to something new
+                </p>
+              </div>
               <button
                 onClick={handleCloseEditModal}
-                className="p-1 hover:bg-gray-100 rounded-lg transition-colors"
+                className="p-1 hover:bg-gray-100 rounded-lg transition-colors ml-auto self-start"
               >
                 <X size={20} className="text-gray-500" />
               </button>
             </div>
-
-            {/* Subtitle */}
-            <p className="text-gray-600 text-sm mb-6">
-              Update your group name to something new
-            </p>
 
             {/* Content */}
             <div className="mb-8">
