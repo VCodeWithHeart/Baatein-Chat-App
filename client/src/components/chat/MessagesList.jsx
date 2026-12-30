@@ -154,11 +154,11 @@ const MessagesList = ({ messagesEndRef, searchState }) => {
     <div className="chat-backdrop flex-1 overflow-y-auto p-4 sidebar-scrollbar">
       {!activeChatUser?.id ? (
         <div className="flex h-full flex-col items-center justify-center px-6 text-center text-slate-500">
-          <div className="mb-5 flex items-center gap-3 opacity-70">
-            <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
-              <MessageCircle className="h-7 w-7" />
+          <div className="mb-6 flex flex-col items-center gap-4">
+            <div className="baatein-logo-mark flex h-20 w-20 items-center justify-center">
+              <MessageCircle className="h-10 w-10" strokeWidth={1.8} />
             </div>
-            <span className="text-2xl font-semibold tracking-normal text-slate-700">
+            <span className="text-2xl font-semibold tracking-normal text-slate-500">
               Baatein
             </span>
           </div>
