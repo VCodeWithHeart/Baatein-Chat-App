@@ -332,11 +332,13 @@ const useChatStore = create((set, get) => {
 
     connectSocket: (userData) => {
       const { socket } = get();
-      console.log("userId", userData.userId);
-      if (!socket.connected) {
-        socket.connect();
-      }
 
+      socket.auth = {
+        token: localStorage.getItem("token"),
+        userId: userData?.userId,
+      };
+
+      socket.off("connect");
       socket.on("connect", () => {
         console.log("Connected with ID:", socket.id);
 
@@ -344,6 +346,10 @@ const useChatStore = create((set, get) => {
           socket.emit("addUser", userData);
         }
       });
+
+      if (!socket.connected) {
+        socket.connect();
+      }
     },
 
     disconnectSocket: () => {
@@ -504,6 +510,7 @@ const useChatStore = create((set, get) => {
 
     cleanupSocket: () => {
       const { socket } = get();
+      socket.off("connect");
       socket.off("message received");
       socket.off("message-deleted");
       socket.off("message-updated");

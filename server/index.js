@@ -1,5 +1,7 @@
 const express = require("express");
 require("dotenv").config();
+const jwt = require("jsonwebtoken");
+const User = require("./models/User");
 const { Server } = require("socket.io");
 const { createServer } = require("http");
 const cors = require("cors");
@@ -31,6 +33,25 @@ const io = new Server(server, {
   },
 });
 
+io.use(async (socket, next) => {
+  try {
+    const token = socket.handshake.auth?.token;
+    if (!token) return next(new Error("Authentication required"));
+
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const user = await User.findById(decoded.userId).select("username");
+    if (!user) return next(new Error("User not found"));
+
+    socket.data.user = {
+      userId: user._id.toString(),
+      username: user.username,
+    };
+    next();
+  } catch (error) {
+    next(new Error("Invalid authentication token"));
+  }
+});
+
 let onlineUsers = []; // Yahan hum sab online users ko store karenge
 
 const addUser = (userData, socketId) => {
@@ -55,12 +76,11 @@ io.on("connection", (socket) => {
     console.log("User Joined Room with ID :-", roomId);
   });
 
-  // 1. User App mein aaya (Frontend se 'addUser' event aayega)
-  socket.on("addUser", (userId) => {
-    // to remove the user if he is already online (in case of two users with same socket id)
+  // Use the authenticated socket identity rather than client-provided user data.
+  socket.on("addUser", () => {
     removeUser(socket.id);
 
-    addUser(userId, socket.id);
+    addUser(socket.data.user, socket.id);
 
     // const uniqueOnlineUsers = [
     //   ...new Map(onlineUsers.map((user) => [user.socketId, user])).values(),

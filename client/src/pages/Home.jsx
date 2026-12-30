@@ -21,8 +21,8 @@ const Home = () => {
 
   useEffect(() => {
     if (userData?.userId) {
-      connectSocket({ userId: userData.userId });
       setupSocketListeners();
+      connectSocket({ userId: userData.userId });
       initializeChats();
     }
 
