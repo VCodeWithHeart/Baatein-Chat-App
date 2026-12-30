@@ -19,9 +19,8 @@ const MessageInput = ({ messagesEndRef }) => {
   };
 
   const handleSend = () => {
-    if (message.trim()) {
-      sendMessageHandler(userData);
-    }
+    if (!message.trim()) return;
+    sendMessageHandler(userData);
   };
 
   const onEmojiClick = (emojiObject) => {
@@ -83,10 +82,9 @@ const MessageInput = ({ messagesEndRef }) => {
             value={message}
             onChange={handleWriteMessage}
             onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                if (!e.shiftKey) {
-                  handleSend(e);
-                }
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                handleSend();
               }
             }}
           />
