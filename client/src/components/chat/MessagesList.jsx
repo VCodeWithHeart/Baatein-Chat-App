@@ -231,8 +231,8 @@ const MessagesList = ({ messagesEndRef, searchState }) => {
                       isSequence ? "invisible" : ""
                     }`}
                   >
-                    <div className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-slate-100 shadow-sm">
-                      <span className="text-xs font-semibold uppercase text-slate-600">
+                    <div className="baatein-avatar-mark flex h-8 w-8 items-center justify-center">
+                      <span className="text-xs font-semibold uppercase text-indigo-700">
                         {msg?.sender?.username?.charAt(0)}
                       </span>
                     </div>

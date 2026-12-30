@@ -140,7 +140,7 @@ const ConversationSidebar = () => {
                           src={chatObj?.avatar}
                           alt={chatObj?.name}
                         />
-                        <AvatarFallback className="bg-indigo-50 font-medium text-indigo-600">
+                        <AvatarFallback className="baatein-avatar-mark font-medium text-indigo-700">
                           {chatObj?.name?.[0]?.toUpperCase() || "?"}
                         </AvatarFallback>
                       </Avatar>
