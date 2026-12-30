@@ -136,18 +136,18 @@ const ChatHeader = ({ searchState, setSearchState }) => {
                   currentMatchIndex: 0,
                 });
               }}
-              className="flex h-9 w-9 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-indigo-600"
+              className="flex h-9 w-9 items-center justify-center rounded-md text-indigo-600 transition-colors hover:bg-slate-100"
             >
               <Search className="h-4 w-4" />
             </button>
-            <button className="flex h-9 w-9 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-indigo-600">
+            <button className="flex h-9 w-9 items-center justify-center rounded-md text-indigo-600 transition-colors hover:bg-slate-100">
               <Video className="h-4 w-4" />
             </button>
 
             {/* NEW: Group Options Dropdown */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="flex h-9 w-9 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-indigo-600">
+                <button className="flex h-9 w-9 items-center justify-center rounded-md text-indigo-600 transition-colors hover:bg-slate-100">
                   <MoreVerticalIcon className="h-4 w-4" />
                 </button>
               </DropdownMenuTrigger>
