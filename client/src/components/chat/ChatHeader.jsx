@@ -223,20 +223,38 @@ const ChatHeader = ({ searchState, setSearchState }) => {
       {/* Search Bar */}
       {searchState.showSearch && (
         <div className="border-b border-gray-200 dark:border-gray-700 p-3 bg-white/80 backdrop-blur-sm flex items-center gap-2">
-          <input
-            type="text"
-            placeholder="Search messages..."
-            value={searchState.searchTerm}
-            onChange={(e) => {
-              setSearchState({
-                ...searchState,
-                searchTerm: e.target.value,
-                currentMatchIndex: 0,
-              });
-            }}
-            className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            autoFocus
-          />
+          <div className="relative flex-1">
+            <input
+              type="text"
+              placeholder="Search messages..."
+              value={searchState.searchTerm}
+              onChange={(e) => {
+                setSearchState({
+                  ...searchState,
+                  searchTerm: e.target.value,
+                  currentMatchIndex: 0,
+                });
+              }}
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 pr-10 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              autoFocus
+            />
+            {searchState.searchTerm && (
+              <button
+                type="button"
+                onClick={() =>
+                  setSearchState({
+                    ...searchState,
+                    searchTerm: "",
+                    currentMatchIndex: 0,
+                  })
+                }
+                className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-slate-100 hover:text-indigo-600"
+                aria-label="Clear message search"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
 
           {searchState.searchTerm && totalMatches > 0 && (
             <span className="text-sm font-medium text-gray-600 min-w-fit">
