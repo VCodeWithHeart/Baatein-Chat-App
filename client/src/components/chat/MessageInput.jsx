@@ -20,7 +20,7 @@ const MessageInput = ({ messagesEndRef }) => {
 
   const handleSend = () => {
     if (!message.trim()) return;
-    sendMessageHandler(userData);
+    sendMessageHandler(userData).catch(() => {});
   };
 
   const onEmojiClick = (emojiObject) => {

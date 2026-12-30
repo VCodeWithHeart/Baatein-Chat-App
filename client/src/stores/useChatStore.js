@@ -111,23 +111,100 @@ const useChatStore = create((set, get) => {
 
       if (!message.trim() || !activeChatUser?.id) return;
 
+      const content = message.trim();
+      const roomId = activeChatUser.id;
+      const tempId = `temp-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      const optimisticMessage = {
+        _id: tempId,
+        roomId,
+        content,
+        sender: {
+          _id: userData.userId,
+          username: userData.username,
+        },
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        pending: true,
+      };
+
       const { exp, iat, ...user } = userData;
       socket.emit("stop-typing", user);
 
-      const payload = {
-        roomId: activeChatUser.id,
-        content: message,
-      };
+      set((state) => ({
+        message: state.message === message ? "" : state.message,
+        messages: [...state.messages, optimisticMessage],
+      }));
+
+      const payload = { roomId, content };
 
       try {
         const response = await sendMsgApi(payload);
         const data = response.data;
 
-        set({ message: "" });
+        set((state) => ({
+          messages: state.messages.map((msg) =>
+            msg._id === tempId ? { ...data, pending: false } : msg,
+          ),
+        }));
+
         socket.emit("newMessage", data);
         return data;
       } catch (error) {
         console.error("Failed to send message:", error);
+
+        set((state) => ({
+          message: state.message || content,
+          messages: state.messages.map((msg) =>
+            msg._id === tempId
+              ? { ...msg, pending: false, failed: true }
+              : msg,
+          ),
+        }));
+
+        throw error;
+      }
+    },
+
+    retryMessageHandler: async (messageId) => {
+      const { activeChatUser, socket } = get();
+      const failedMessage = get().messages.find((msg) => msg._id === messageId);
+
+      if (!failedMessage || !failedMessage.failed || !activeChatUser?.id) return;
+
+      set((state) => ({
+        messages: state.messages.map((msg) =>
+          msg._id === messageId
+            ? { ...msg, pending: true, failed: false }
+            : msg,
+        ),
+      }));
+
+      try {
+        const response = await sendMsgApi({
+          roomId: activeChatUser.id,
+          content: failedMessage.content,
+        });
+        const data = response.data;
+
+        set((state) => ({
+          messages: state.messages.map((msg) =>
+            msg._id === messageId ? { ...data, pending: false } : msg,
+          ),
+        }));
+
+        socket.emit("newMessage", data);
+        return data;
+      } catch (error) {
+        console.error("Failed to retry message:", error);
+
+        set((state) => ({
+          messages: state.messages.map((msg) =>
+            msg._id === messageId
+              ? { ...msg, pending: false, failed: true }
+              : msg,
+          ),
+        }));
+
         throw error;
       }
     },
@@ -284,9 +361,14 @@ const useChatStore = create((set, get) => {
       socket.on("message received", (newMessage) => {
         set((state) => {
           const isActiveChat = state.activeChatUser?.id === newMessage.roomId;
+          const hasMessage = state.messages.some(
+            (msg) => msg._id === newMessage._id,
+          );
 
           const updatedMessages = isActiveChat
-            ? [...state.messages, newMessage]
+            ? hasMessage
+              ? state.messages
+              : [...state.messages, newMessage]
             : state.messages;
 
           const updatedChats = state.chats

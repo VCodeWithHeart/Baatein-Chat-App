@@ -6,6 +6,7 @@ import {
   MessageCircle,
   MoreVertical,
   Pencil,
+  RotateCcw,
   Trash2,
   X,
 } from "lucide-react";
@@ -28,6 +29,7 @@ const MessagesList = ({ messagesEndRef, searchState, setSearchState }) => {
     typingUsers,
     deleteMessageHandler,
     editMessageHandler,
+    retryMessageHandler,
   } = useChatStore();
 
   // NEW: Local state for editing
@@ -319,12 +321,26 @@ const MessagesList = ({ messagesEndRef, searchState, setSearchState }) => {
                             minute: "2-digit",
                           })}
                         </span>
+                        {msg.failed && (
+                          <button
+                            type="button"
+                            aria-label="Retry sending message"
+                            title="Retry sending message"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              retryMessageHandler(msg._id).catch(() => {});
+                            }}
+                            className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-white/20 text-white hover:bg-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                          >
+                            <RotateCcw className="h-3 w-3" />
+                          </button>
+                        )}
                       </div>
                     )}
                   </div>
 
                   {/* Options Menu (Three Dots) */}
-                  {isCurrentUser && !isEditing && (
+                  {isCurrentUser && !isEditing && !msg.pending && !msg.failed && (
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button
