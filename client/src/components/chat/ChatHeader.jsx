@@ -303,7 +303,7 @@ const ChatHeader = ({ searchState, setSearchState }) => {
           onClick={() => setShowMembersModal(false)}
         >
           <div
-            className="bg-white rounded-2xl shadow-2xl p-8 max-w-md mx-4 max-h-96 overflow-y-auto transform transition-all"
+            className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-lg mx-4 max-h-[80vh] overflow-y-auto transform transition-all"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
