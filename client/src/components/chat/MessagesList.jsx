@@ -118,7 +118,12 @@ const MessagesList = ({ messagesEndRef, searchState, setSearchState }) => {
   };
 
   // Function to render highlighted text
-  const renderHighlightedText = (text, searchTerm, messageId) => {
+  const renderHighlightedText = (
+    text,
+    searchTerm,
+    messageId,
+    isCurrentUser,
+  ) => {
     if (!searchTerm.trim()) return text;
 
     const regex = new RegExp(
@@ -136,7 +141,13 @@ const MessagesList = ({ messagesEndRef, searchState, setSearchState }) => {
           <span
             key={idx}
             className={`${
-              isCurrentMatch ? "bg-yellow-300 font-bold" : "bg-yellow-100"
+              isCurrentUser
+                ? isCurrentMatch
+                  ? "bg-yellow-300 text-gray-900 font-bold rounded-sm px-0.5"
+                  : "bg-yellow-200/90 text-gray-900 font-semibold rounded-sm px-0.5"
+                : isCurrentMatch
+                  ? "bg-yellow-300 text-gray-900 font-bold"
+                  : "bg-yellow-100 text-gray-900"
             }`}
           >
             {part}
@@ -287,6 +298,7 @@ const MessagesList = ({ messagesEndRef, searchState, setSearchState }) => {
                                   : msg?.content,
                                 searchState.searchTerm,
                                 msg._id,
+                                isCurrentUser,
                               )
                             : typeof msg?.content === "object"
                               ? JSON.stringify(msg.content)
