@@ -33,9 +33,11 @@ const MessagesList = ({ messagesEndRef, searchState }) => {
     retryMessageHandler,
   } = useChatStore();
 
-  // NEW: Local state for editing
+  // Local message action state
   const [editingMessageId, setEditingMessageId] = useState(null);
   const [editText, setEditText] = useState("");
+  const [messageToDelete, setMessageToDelete] = useState(null);
+  const [isDeletingMessage, setIsDeletingMessage] = useState(false);
   const messageRefs = useRef({});
 
   const matchedMessages = useMemo(() => {
@@ -96,10 +98,20 @@ const MessagesList = ({ messagesEndRef, searchState }) => {
   };
 
   const handleDelete = (messageId) => {
+    setMessageToDelete(messageId);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!messageToDelete) return;
+
+    setIsDeletingMessage(true);
     try {
-      deleteMessageHandler(messageId);
+      await deleteMessageHandler(messageToDelete);
+      setMessageToDelete(null);
     } catch (error) {
       console.log("error: failed to delete message", error);
+    } finally {
+      setIsDeletingMessage(false);
     }
   };
 
@@ -361,11 +373,11 @@ const MessagesList = ({ messagesEndRef, searchState }) => {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent
                           align="end"
-                          className="w-32 rounded-xl border border-gray-200 bg-white/95 backdrop-blur-sm shadow-lg p-1"
+                          className="w-36 rounded-lg border border-slate-200 bg-white p-1 shadow-lg"
                         >
                           <DropdownMenuItem
                             onClick={() => handleEditClick(msg)}
-                            className="cursor-pointer text-xs rounded-lg py-2 px-3 hover:bg-gray-50"
+                            className="cursor-pointer rounded-md px-3 py-2 text-xs text-slate-700 focus:bg-indigo-50 focus:text-indigo-700"
                           >
                             <span className="flex items-center">
                               <Pencil className="mr-2 h-3.5 w-3.5" /> Edit
@@ -373,7 +385,7 @@ const MessagesList = ({ messagesEndRef, searchState }) => {
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             onClick={() => handleDelete(msg._id)}
-                            className="cursor-pointer text-xs rounded-lg py-2 px-3 hover:bg-red-50 text-red-600"
+                            className="cursor-pointer rounded-md px-3 py-2 text-xs text-red-600 focus:bg-red-50 focus:text-red-700"
                           >
                             <span className="flex items-center">
                               <Trash2 className="mr-2 h-3.5 w-3.5" /> Delete
@@ -411,6 +423,48 @@ const MessagesList = ({ messagesEndRef, searchState }) => {
                 className="h-1.5 w-1.5 rounded-full bg-indigo-400 animate-bounce"
                 style={{ animationDelay: "300ms" }}
               />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {messageToDelete && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/30 p-4 backdrop-blur-sm"
+          onClick={() => setMessageToDelete(null)}
+        >
+          <div
+            className="w-full max-w-sm rounded-lg border border-slate-200 bg-white p-6 shadow-2xl"
+            onClick={(event) => event.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-message-title"
+          >
+            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-red-50 text-red-600">
+              <Trash2 className="h-5 w-5" />
+            </div>
+            <h2 id="delete-message-title" className="text-lg font-semibold text-slate-900">
+              Delete message?
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-500">
+              This message will be removed. This action cannot be undone.
+            </p>
+            <div className="mt-6 flex justify-end gap-2">
+              <Button
+                variant="outline"
+                onClick={() => setMessageToDelete(null)}
+                disabled={isDeletingMessage}
+                className="rounded-md border-slate-300 text-slate-700 hover:bg-slate-50"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleConfirmDelete}
+                disabled={isDeletingMessage}
+                className="rounded-md bg-red-600 text-white hover:bg-red-700"
+              >
+                {isDeletingMessage ? "Deleting..." : "Delete"}
+              </Button>
             </div>
           </div>
         </div>
