@@ -79,7 +79,7 @@ const ConversationSidebar = () => {
       </div>
 
       {/* Conversations List */}
-      <div className="flex-1 overflow-y-auto max-h-[calc(100vh-242px)] md:max-h-none">
+      <div className="sidebar-scrollbar flex-1 overflow-y-auto max-h-[calc(100vh-242px)] md:max-h-none">
         {isChatsLoading ? (
           <div className="flex flex-col items-center justify-center h-full">
             <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin mb-2" />

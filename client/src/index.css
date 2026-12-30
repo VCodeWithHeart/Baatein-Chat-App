@@ -5,36 +5,32 @@ button:not(:disabled) {
   cursor: pointer;
 }
 
-/* For the entire scrollbar */
-::-webkit-scrollbar {
-  width: 7px; /* Adjust the width */
+/* Keep scrollbars subtle and reserve their space so lists do not jump. */
+.sidebar-scrollbar {
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.55) transparent;
+  overscroll-behavior: contain;
 }
 
-/* For the scrollbar track (the background) */
-::-webkit-scrollbar-track {
-  background: #f1f1f1; /* Light gray background */
-  border-radius: 10px; /* Rounded corners for the track */
+.sidebar-scrollbar::-webkit-scrollbar {
+  width: 5px;
 }
 
-/* For the scrollbar thumb (the draggable handle) */
-::-webkit-scrollbar-thumb {
-  background: linear-gradient(
-    to bottom,
-    #4a90e2,
-    #50e3c2
-  ); /* A cool gradient */
-  border-radius: 10px; /* Rounded corners for the thumb */
-  /* Optional: Add a shadow for depth */
-  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.3);
+.sidebar-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
 }
 
-/* Add a hover effect for the thumb */
-::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(
-    to bottom,
-    #357abd,
-    #3cc7a6
-  ); /* Slightly darker gradient on hover */
+.sidebar-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.55);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+
+.sidebar-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.75);
+  background-clip: padding-box;
 }
 
 /* 
