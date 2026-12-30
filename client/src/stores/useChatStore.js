@@ -16,12 +16,14 @@ import {
 const useChatStore = create((set, get) => {
   // Initialize WebSocket
   const socket = connectWS();
+  let messagesRequestSequence = 0;
 
   return {
     // State
     chats: [],
     activeChatUser: null,
     messages: [],
+    pendingMessagesByRoom: {},
     isTyping: false,
     typingUsers: [],
     message: "",
@@ -41,24 +43,39 @@ const useChatStore = create((set, get) => {
     getMessagesForUser: async (chatObj) => {
       if (!chatObj?.id) return;
 
-      // Set loading state before API call
-      set({ loadingMessages: true, messagesLoadingError: null });
+      const requestSequence = ++messagesRequestSequence;
+
+      // Select the requested chat immediately so late responses cannot win.
+      set({
+        activeChatUser: chatObj,
+        loadingMessages: true,
+        messagesLoadingError: null,
+      });
 
       try {
         const response = await fetchMessages(chatObj.id);
         const data = response.data;
 
-        console.log("data?.messages", data?.messages);
+        if (
+          requestSequence !== messagesRequestSequence ||
+          get().activeChatUser?.id !== chatObj.id
+        ) {
+          return;
+        }
 
         get().socket.emit("joinRoom", chatObj.id);
-        set({
-          messages: data?.messages || [],
-          activeChatUser: chatObj,
+        set((state) => ({
+          messages: [
+            ...(data?.messages || []),
+            ...(state.pendingMessagesByRoom[chatObj.id] || []),
+          ],
           loadingMessages: false,
-        });
+        }));
 
         return data;
       } catch (error) {
+        if (requestSequence !== messagesRequestSequence) return;
+
         console.error("Failed to fetch messages:", error);
         set({
           messages: [],
@@ -70,19 +87,8 @@ const useChatStore = create((set, get) => {
     },
 
     editMessageHandler: async (messageId, newContent) => {
-      const { socket, activeChatUser } = get();
       try {
-        // Call API
-        const response = await editMessage(newContent, messageId);
-        const data = await response.data;
-
-        // If API success, emit socket event
-        socket.emit("edit-message", {
-          roomId: activeChatUser.id,
-          messageId,
-          newContent: data?.data,
-        });
-
+        await editMessage(newContent, messageId);
         return true;
       } catch (error) {
         console.error("Failed to edit message:", error);
@@ -94,11 +100,6 @@ const useChatStore = create((set, get) => {
       try {
         const response = await deleteMessage(messageId);
         const data = response.data;
-
-        get().socket.emit("delete-message", {
-          messageId,
-          roomId: get().activeChatUser.id,
-        });
 
         return data;
       } catch (error) {
@@ -128,14 +129,24 @@ const useChatStore = create((set, get) => {
       };
 
       socket.emit("stop-typing", {
-        userId: userData.userId,
-        username: userData.username,
+        roomId,
+        user: {
+          userId: userData.userId,
+          username: userData.username,
+        },
       });
 
-      // Show the temporary message immediately, before the network response.
+      // Show the temporary message immediately and retain it across chat switches.
       set((state) => ({
         message: state.message === message ? "" : state.message,
         messages: [...state.messages, optimisticMessage],
+        pendingMessagesByRoom: {
+          ...state.pendingMessagesByRoom,
+          [roomId]: [
+            ...(state.pendingMessagesByRoom[roomId] || []),
+            optimisticMessage,
+          ],
+        },
       }));
 
       const payload = { roomId, content };
@@ -145,33 +156,56 @@ const useChatStore = create((set, get) => {
         const data = response.data;
 
         // Replace the temporary ID with the persisted server message.
-        set((state) => ({
-          messages: state.messages.map((msg) =>
-            msg._id === tempId ? { ...data, pending: false } : msg,
-          ),
-        }));
+        set((state) => {
+          const pendingMessages = (
+            state.pendingMessagesByRoom[roomId] || []
+          ).filter((msg) => msg._id !== tempId);
 
-        socket.emit("newMessage", data);
+          return {
+            messages: state.messages.map((msg) =>
+              msg._id === tempId ? { ...data, pending: false } : msg,
+            ),
+            pendingMessagesByRoom: {
+              ...state.pendingMessagesByRoom,
+              [roomId]: pendingMessages,
+            },
+          };
+        });
+
         return data;
       } catch (error) {
         console.error("Failed to send message:", error);
 
-        set((state) => ({
-          message: state.message || content,
-          messages: state.messages.map((msg) =>
-            msg._id === tempId ? { ...msg, pending: false, failed: true } : msg,
-          ),
-        }));
+        set((state) => {
+          const failedMessage = {
+            ...optimisticMessage,
+            pending: false,
+            failed: true,
+          };
+
+          return {
+            messages: state.messages.map((msg) =>
+              msg._id === tempId ? failedMessage : msg,
+            ),
+            pendingMessagesByRoom: {
+              ...state.pendingMessagesByRoom,
+              [roomId]: (state.pendingMessagesByRoom[roomId] || []).map(
+                (msg) => (msg._id === tempId ? failedMessage : msg),
+              ),
+            },
+          };
+        });
 
         throw error;
       }
     },
 
     retryMessageHandler: async (messageId) => {
-      const { activeChatUser, socket } = get();
-      const failedMessage = get().messages.find((msg) => msg._id === messageId);
+      const failedMessage = Object.values(get().pendingMessagesByRoom)
+        .flat()
+        .find((msg) => msg._id === messageId);
 
-      if (!failedMessage || !failedMessage.failed || !activeChatUser?.id)
+      if (!failedMessage || !failedMessage.failed || !failedMessage.roomId)
         return;
 
       set((state) => ({
@@ -180,33 +214,66 @@ const useChatStore = create((set, get) => {
             ? { ...msg, pending: true, failed: false }
             : msg,
         ),
+        pendingMessagesByRoom: {
+          ...state.pendingMessagesByRoom,
+          [failedMessage.roomId]: (
+            state.pendingMessagesByRoom[failedMessage.roomId] || []
+          ).map((msg) =>
+            msg._id === messageId
+              ? { ...msg, pending: true, failed: false }
+              : msg,
+          ),
+        },
       }));
 
       try {
         const response = await sendMsgApi({
-          roomId: activeChatUser.id,
+          roomId: failedMessage.roomId,
           content: failedMessage.content,
         });
         const data = response.data;
 
-        set((state) => ({
-          messages: state.messages.map((msg) =>
-            msg._id === messageId ? { ...data, pending: false } : msg,
-          ),
-        }));
+        set((state) => {
+          const pendingMessages = (
+            state.pendingMessagesByRoom[failedMessage.roomId] || []
+          ).filter((msg) => msg._id !== messageId);
 
-        socket.emit("newMessage", data);
+          return {
+            messages: state.messages.map((msg) =>
+              msg._id === messageId ? { ...data, pending: false } : msg,
+            ),
+            pendingMessagesByRoom: {
+              ...state.pendingMessagesByRoom,
+              [failedMessage.roomId]: pendingMessages,
+            },
+          };
+        });
+
         return data;
       } catch (error) {
         console.error("Failed to retry message:", error);
 
-        set((state) => ({
-          messages: state.messages.map((msg) =>
-            msg._id === messageId
-              ? { ...msg, pending: false, failed: true }
-              : msg,
-          ),
-        }));
+        set((state) => {
+          const failedMessageState = {
+            ...failedMessage,
+            pending: false,
+            failed: true,
+          };
+
+          return {
+            messages: state.messages.map((msg) =>
+              msg._id === messageId ? failedMessageState : msg,
+            ),
+            pendingMessagesByRoom: {
+              ...state.pendingMessagesByRoom,
+              [failedMessage.roomId]: (
+                state.pendingMessagesByRoom[failedMessage.roomId] || []
+              ).map((msg) =>
+                msg._id === messageId ? failedMessageState : msg,
+              ),
+            },
+          };
+        });
 
         throw error;
       }
@@ -264,11 +331,6 @@ const useChatStore = create((set, get) => {
 
         const { activeChatUser } = get();
 
-        // Emit socket event to notify other users
-        get().socket.emit("delete-chat", {
-          roomId,
-        });
-
         // Update local state
         set((state) => {
           const updatedChats = state.chats.filter((chat) => chat.id !== roomId);
@@ -293,12 +355,6 @@ const useChatStore = create((set, get) => {
       try {
         const response = await editGroupName(roomId, newName);
         const data = response.data;
-
-        // Emit socket event to notify other users
-        get().socket.emit("edit-group-name", {
-          roomId,
-          newName: data.room.name,
-        });
 
         // Update local state
         set((state) => {

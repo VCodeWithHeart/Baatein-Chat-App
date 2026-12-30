@@ -23,19 +23,23 @@ const ChatArea = () => {
       userId: userData?.userId,
       username: userData?.username,
     };
+    const typingData = {
+      roomId: activeChatUser?.id,
+      user: typingUser,
+    };
 
     if (!message.trim() || !activeChatUser?.id) {
       const { socket } = useChatStore.getState();
-      socket.emit("stop-typing", typingUser);
+      socket.emit("stop-typing", typingData);
       return;
     }
 
     const { socket } = useChatStore.getState();
 
-    socket.emit("typing", typingUser);
+    socket.emit("typing", typingData);
 
     const typingTimer = setTimeout(() => {
-      socket.emit("stop-typing", typingUser);
+      socket.emit("stop-typing", typingData);
     }, 2000);
 
     return () => clearTimeout(typingTimer);

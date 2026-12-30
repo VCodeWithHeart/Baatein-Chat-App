@@ -2,6 +2,7 @@ const express = require("express");
 require("dotenv").config();
 const jwt = require("jsonwebtoken");
 const User = require("./models/User");
+const Room = require("./models/Room");
 const { Server } = require("socket.io");
 const { createServer } = require("http");
 const cors = require("cors");
@@ -32,6 +33,8 @@ const io = new Server(server, {
     origin: process.env.FRONTEND_URL,
   },
 });
+
+app.set("io", io);
 
 io.use(async (socket, next) => {
   try {
@@ -68,10 +71,15 @@ const removeUser = (socketId) => {
   onlineUsers = onlineUsers.filter((user) => user.socketId !== socketId);
 };
 
+const isRoomMember = (roomId, userId) =>
+  Room.exists({ _id: roomId, members: userId });
+
 io.on("connection", (socket) => {
   console.log("a user connected", socket.id);
 
-  socket.on("joinRoom", (roomId) => {
+  socket.on("joinRoom", async (roomId) => {
+    if (!(await isRoomMember(roomId, socket.data.user.userId))) return;
+
     socket.join(roomId);
     console.log("User Joined Room with ID :-", roomId);
   });
@@ -91,40 +99,16 @@ io.on("connection", (socket) => {
   });
 
   // typing events
-  socket.on("typing", (user) => {
-    console.log(user, "is Typing...");
-    socket.broadcast.emit("user-typing", user);
+  socket.on("typing", async ({ roomId } = {}) => {
+    if (!(await isRoomMember(roomId, socket.data.user.userId))) return;
+
+    socket.to(roomId).emit("user-typing", socket.data.user);
   });
 
-  socket.on("stop-typing", (user) => {
-    socket.broadcast.emit("user-stop-typing", user);
-    console.log(user, "stopped Typing...");
-  });
+  socket.on("stop-typing", async ({ roomId } = {}) => {
+    if (!(await isRoomMember(roomId, socket.data.user.userId))) return;
 
-  // for editing messages
-  socket.on("edit-message", (data) => {
-    console.log("Message Edited:", data.messageId);
-    io.to(data.roomId).emit("message-updated", data);
-  });
-
-  // for delete messages
-  socket.on("delete-message", (data) => {
-    io.to(data.roomId).emit("message-deleted", data);
-  });
-
-  // for delete chat
-  socket.on("delete-chat", (data) => {
-    io.to(data.roomId).emit("chat-deleted", data);
-  });
-
-  // for edit group name
-  socket.on("edit-group-name", (data) => {
-    io.to(data.roomId).emit("group-name-updated", data);
-  });
-
-  // for new received message
-  socket.on("newMessage", (data) => {
-    io.to(data.roomId).emit("message received", data);
+    socket.to(roomId).emit("user-stop-typing", socket.data.user);
   });
 
   // 2. User chala gaya (Browser band kiya ya net gaya)

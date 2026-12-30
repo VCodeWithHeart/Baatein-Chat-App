@@ -45,14 +45,18 @@ const sendMessage = async (req, res) => {
     // 5. Return success (with populated sender for immediate display)
     await message.populate("sender", "username avatarUrl");
 
-    res.status(201).json({
+    const broadcastMessage = {
       _id: message._id,
       content: message.content,
       sender: message.sender,
       roomId,
       createdAt: message.createdAt,
       updatedAt: message.updatedAt,
-    });
+    };
+
+    req.app.get("io").to(roomId).emit("message received", broadcastMessage);
+
+    res.status(201).json(broadcastMessage);
   } catch (error) {
     console.error("Message error:", error);
     res.status(500).json({
@@ -151,6 +155,11 @@ const editMessage = async (req, res) => {
     // We populate sender to keep the data structure consistent for the frontend
     await message.populate("sender", "username avatarUrl");
 
+    req.app.get("io").to(message.room.toString()).emit("message-updated", {
+      messageId,
+      newContent: message,
+    });
+
     res.status(200).json({
       message: "Message updated successfully",
       data: message,
@@ -210,6 +219,11 @@ const deleteMessage = async (req, res) => {
     }
 
     // 6. Success response
+    req.app.get("io").to(message.room.toString()).emit("message-deleted", {
+      messageId,
+      roomId: message.room.toString(),
+    });
+
     res.status(200).json({
       message: "Message deleted successfully",
       messageId,

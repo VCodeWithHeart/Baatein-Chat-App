@@ -88,6 +88,8 @@ const deleteChat = async (req, res, next) => {
       // Delete the room
       await Room.findByIdAndDelete(roomId);
 
+      req.app.get("io").to(roomId).emit("chat-deleted", { roomId });
+
       res.status(200).json({
         success: true,
         message: "Chat deleted successfully",
@@ -161,6 +163,11 @@ const editGroupName = async (req, res, next) => {
     // Update the group name
     room.name = newName.trim();
     await room.save();
+
+    req.app.get("io").to(roomId).emit("group-name-updated", {
+      roomId,
+      newName: room.name,
+    });
 
     res.status(200).json({
       success: true,
