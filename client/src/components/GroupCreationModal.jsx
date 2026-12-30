@@ -245,7 +245,7 @@ const GroupCreationModal = () => {
                             src={user.avatar || `/avatars/${user._id}.png`}
                             alt={user.username}
                           />
-                          <AvatarFallback className="bg-indigo-100 text-indigo-600 font-bold">
+                          <AvatarFallback className="baatein-avatar-mark font-bold text-indigo-700">
                             {user.username?.charAt(0) ||
                               user.name?.charAt(0) ||
                               "U"}

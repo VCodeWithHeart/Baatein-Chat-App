@@ -75,7 +75,7 @@ export const Navbar = () => {
                       src={userData?.avatar || "/avatars/01.png"}
                       alt={userData?.username || "User"}
                     />
-                    <AvatarFallback className="bg-gray-100 text-gray-600">
+                    <AvatarFallback className="baatein-avatar-mark font-medium text-indigo-700">
                       <span className="font-medium">
                         {userData?.username
                           ?.split(" ")
@@ -94,7 +94,7 @@ export const Navbar = () => {
                 {/* Header Section */}
                 <DropdownMenuLabel className="font-normal p-3">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-full border border-indigo-100 bg-indigo-50 text-indigo-700">
+                    <div className="baatein-avatar-mark flex h-11 w-11 items-center justify-center text-indigo-700">
                       <span className="text-base font-semibold">
                         {userData?.username?.charAt(0).toUpperCase()}
                       </span>

@@ -83,7 +83,7 @@ const ChatHeader = ({ searchState, setSearchState }) => {
           <div className="flex min-w-0 items-center space-x-3">
             {/* Avatar */}
             <div className="relative">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full border border-indigo-100 bg-indigo-50 text-sm font-semibold text-indigo-700">
+              <div className="baatein-avatar-mark flex h-10 w-10 items-center justify-center text-sm font-semibold text-indigo-700">
                 {activeChatUser?.name
                   ?.split(" ")
                   .map((word) => word[0])
@@ -362,7 +362,7 @@ const ChatHeader = ({ searchState, setSearchState }) => {
                       onClick={(event) => handleMemberChatClick(event, member)}
                       className="group flex w-full items-center gap-3 rounded-md p-3 text-left transition-colors enabled:cursor-pointer enabled:hover:bg-slate-50 disabled:cursor-default"
                     >
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-sm font-medium text-indigo-600">
+                    <div className="baatein-avatar-mark flex h-9 w-9 shrink-0 items-center justify-center text-sm font-medium text-indigo-700">
                         {member?.username?.charAt(0)?.toUpperCase() || "?"}
                       </div>
                       <div className="flex-1 min-w-0">

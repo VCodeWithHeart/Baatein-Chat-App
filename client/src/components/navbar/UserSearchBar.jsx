@@ -83,7 +83,7 @@ const UserSearchBar = ({ onStartChat, className = "" }) => {
                         src={user?.avatar || `/avatars/${(index % 5) + 1}.png`}
                         alt={user?.username}
                       />
-                      <AvatarFallback className="bg-primary/10 text-primary font-medium">
+                      <AvatarFallback className="baatein-avatar-mark font-medium text-indigo-700">
                         {user?.name?.charAt(0) ||
                           user?.username?.charAt(0) ||
                           "U"}
