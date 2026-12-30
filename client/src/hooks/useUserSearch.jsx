@@ -7,16 +7,20 @@ export const useUserSearch = () => {
   const [hasSearched, setHasSearched] = useState(false);
   const [userSearchResults, setUserSearchResults] = useState([]);
   const debounceRef = useRef(null);
+  const requestSequenceRef = useRef(0);
 
   const {
     loading: isUsersLoading,
     error: isUserLoadingError,
     fetchData: fetchUsers,
+    cancelRequest,
   } = useApi("/users/search");
 
   const searchHandler = async (text) => {
+    const requestSequence = ++requestSequenceRef.current;
     setSearchText(text);
     clearTimeout(debounceRef.current);
+    cancelRequest();
 
     if (!text.trim()) {
       setUserSearchResults([]);
@@ -29,17 +33,22 @@ export const useUserSearch = () => {
         const response = await fetchUsers(null, {
           params: { q: text },
         });
-        setUserSearchResults(response?.data || []);
+        if (requestSequence === requestSequenceRef.current) {
+          setUserSearchResults(response?.data || []);
+          setHasSearched(true);
+        }
       } catch (error) {
         if (error.name !== "AbortError") {
           console.error("Search error:", error);
         }
       }
-      setHasSearched(true);
     }, 500);
   };
 
   const resetSearch = () => {
+    requestSequenceRef.current += 1;
+    clearTimeout(debounceRef.current);
+    cancelRequest();
     setSearchText("");
     setUserSearchResults([]);
     setHasSearched(false);
@@ -47,8 +56,11 @@ export const useUserSearch = () => {
 
   // Cleanup on unmount
   useEffect(() => {
-    return () => clearTimeout(debounceRef.current);
-  }, []);
+    return () => {
+      clearTimeout(debounceRef.current);
+      cancelRequest();
+    };
+  }, [cancelRequest]);
 
   return {
     searchText,

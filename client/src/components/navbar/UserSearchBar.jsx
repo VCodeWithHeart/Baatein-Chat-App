@@ -13,15 +13,11 @@ const UserSearchBar = ({ onStartChat, className = "" }) => {
     isUsersLoading,
     isUserLoadingError,
     searchHandler,
-    setSearchText,
-    setHasSearched,
-    setUserSearchResults,
+    resetSearch,
   } = useUserSearch();
 
   const handleUserSelect = (user) => {
-    setSearchText("");
-    setUserSearchResults([]);
-    setHasSearched(false);
+    resetSearch();
     if (onStartChat) {
       onStartChat(user);
     }
@@ -42,18 +38,10 @@ const UserSearchBar = ({ onStartChat, className = "" }) => {
           autoComplete="off"
         />
 
-        {isUsersLoading && searchText ? (
-          <div className="absolute right-3 top-1/2 -translate-y-1/2">
-            <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-          </div>
-        ) : searchText ? (
+        {searchText ? (
           <button
             type="button"
-            onClick={() => {
-              setSearchText("");
-              setUserSearchResults([]);
-              setHasSearched(false);
-            }}
+            onClick={resetSearch}
             className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-slate-100 hover:text-indigo-600"
             aria-label="Clear user search"
           >

@@ -16,8 +16,7 @@ const GroupCreationModal = () => {
     isUsersLoading,
     isUserLoadingError,
     searchHandler,
-    setSearchText,
-    setUserSearchResults,
+    resetSearch,
   } = useUserSearch();
   const { createGroupChatHandler } = useChatStore();
   const [groupCreating, setGroupCreating] = useState(false);
@@ -139,17 +138,10 @@ const GroupCreationModal = () => {
               onChange={(e) => searchHandler(e.target.value)}
               className="w-full pl-10 pr-10 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150"
             />
-            {isUsersLoading && searchText ? (
-              <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                <div className="w-4 h-4 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
-              </div>
-            ) : searchText ? (
+            {searchText ? (
               <button
                 type="button"
-                onClick={() => {
-                  setSearchText("");
-                  setUserSearchResults([]);
-                }}
+                onClick={resetSearch}
                 className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-slate-100 hover:text-indigo-600"
                 aria-label="Clear group member search"
               >

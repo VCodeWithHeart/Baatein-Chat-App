@@ -7,6 +7,12 @@ export const useApi = (initialUrl = "", method = "GET") => {
   const [error, setError] = useState(null);
   const abortController = useRef(null);
 
+  const cancelRequest = useCallback(() => {
+    abortController.current?.abort();
+    abortController.current = null;
+    setLoading(false);
+  }, []);
+
   const fetchData = useCallback(
     async (data = null, config = {}, dynamicPath = "") => {
       abortController.current?.abort();
@@ -45,5 +51,5 @@ export const useApi = (initialUrl = "", method = "GET") => {
     return () => abortController.current?.abort();
   }, []);
 
-  return { loading, error, fetchData };
+  return { loading, error, fetchData, cancelRequest };
 };
