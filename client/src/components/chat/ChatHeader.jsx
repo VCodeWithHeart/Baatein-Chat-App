@@ -140,9 +140,11 @@ const ChatHeader = ({ searchState, setSearchState }) => {
             >
               <Search className="h-4 w-4" />
             </button>
+            {/*
             <button className="flex h-9 w-9 items-center justify-center rounded-md text-indigo-600 transition-colors hover:bg-slate-100">
               <Video className="h-4 w-4" />
             </button>
+            */}
 
             {/* NEW: Group Options Dropdown */}
             <DropdownMenu>

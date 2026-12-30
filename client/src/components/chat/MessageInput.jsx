@@ -69,6 +69,7 @@ const MessageInput = ({ messagesEndRef }) => {
         >
           <Smile className="h-5 w-5" />
         </Button>
+        {/*
         <Button
           variant="ghost"
           size="icon"
@@ -76,6 +77,7 @@ const MessageInput = ({ messagesEndRef }) => {
         >
           <Paperclip className="h-5 w-5" />
         </Button>
+        */}
 
         <div className="min-w-0 flex-1">
           <Textarea
