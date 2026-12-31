@@ -90,9 +90,16 @@ const GlobalModals = () => {
               </span>
               ?
               <br />
-              <span className="text-sm text-gray-500 block mt-2">
-                This action cannot be undone.
-              </span>
+              {deleteConfirmModal.isDirectChat ? (
+                <span className="text-sm font-medium text-red-600 block mt-3">
+                  This permanently deletes the chat and all messages for both
+                  participants. This action cannot be undone.
+                </span>
+              ) : (
+                <span className="text-sm text-gray-500 block mt-2">
+                  This action cannot be undone.
+                </span>
+              )}
             </p>
 
             {/* Buttons */}

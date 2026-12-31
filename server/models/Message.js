@@ -17,6 +17,7 @@ const messageSchema = new mongoose.Schema(
       type: String,
       trim: true,
     },
+    // Lets optimistic client messages reconcile with the persisted message after send/broadcast.
     clientMessageId: {
       type: String,
       trim: true,

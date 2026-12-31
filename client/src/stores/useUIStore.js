@@ -15,6 +15,7 @@ const useUIStore = create((set) => ({
     isOpen: false,
     chatId: null,
     chatName: null,
+    isDirectChat: false,
   },
   openDeleteModal: (chat) =>
     set({
@@ -22,6 +23,7 @@ const useUIStore = create((set) => ({
         isOpen: true,
         chatId: chat.id,
         chatName: chat.name,
+        isDirectChat: chat.type === "direct",
       },
     }),
   closeDeleteModal: () =>
@@ -30,6 +32,7 @@ const useUIStore = create((set) => ({
         isOpen: false,
         chatId: null,
         chatName: null,
+        isDirectChat: false,
       },
     }),
 

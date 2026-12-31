@@ -4,12 +4,14 @@ import { MessageCircle, MoreVertical, Trash2, X, Edit2 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import useUIStore from "@/stores/useUIStore";
 import useChatStore from "@/stores/useChatStore";
+import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
 import { getOnlineStatus } from "@/utils/userUtils";
 import { formatRelativeTime } from "@/utils/dateUtils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 
 const ConversationSidebar = () => {
+  const { userData } = useAuth();
   const {
     setShowGroupModal,
     sidebarOpen,
@@ -75,7 +77,7 @@ const ConversationSidebar = () => {
     <aside
       className={`${
         sidebarOpen ? "translate-x-0" : "-translate-x-full"
-      } md:translate-x-0 transition-transform duration-300 ease-in-out border-r border-slate-200 bg-white w-full md:w-80 lg:w-96 flex flex-col h-full fixed md:static z-40`}
+      } md:translate-x-0 transition-transform duration-300 ease-in-out border-r border-slate-200 bg-white w-full md:w-80 lg:w-96 flex flex-col h-[calc(100dvh-117.6px)] fixed md:h-full md:static z-40`}
     >
       {/* Header Section */}
       <div className="border-b border-slate-200 px-5 py-4">
@@ -127,6 +129,9 @@ const ConversationSidebar = () => {
           <div>
             {chats?.map((chatObj, i) => {
               const onlineStatus = getOnlineStatus(chatObj, onlineUsers);
+              const isGroupAdmin = (chatObj?.admins || []).some(
+                (adminId) => String(adminId) === String(userData?.userId),
+              );
 
               return (
                 <div
@@ -226,8 +231,8 @@ const ConversationSidebar = () => {
                           data-menu-content
                           className="absolute right-0 z-50 mt-1 w-56 rounded-lg border border-slate-200 bg-white p-1 shadow-lg"
                         >
-                          {/* Edit Group Name - Only for groups */}
-                          {chatObj.isGroup && (
+                          {/* Edit Group Name - Only for group administrators */}
+                          {chatObj.isGroup && isGroupAdmin && (
                             <button
                               onClick={(e) => handleOpenEdit(e, chatObj)}
                               className="flex w-full items-center gap-2 whitespace-nowrap rounded-md px-3 py-2 text-left text-sm text-slate-700 transition-colors hover:bg-indigo-50 hover:text-indigo-700"

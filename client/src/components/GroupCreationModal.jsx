@@ -41,8 +41,7 @@ const GroupCreationModal = () => {
     setShowGroupModal(false);
     setGroupName("");
     setSelectedUsers([]);
-    setSearchText("");
-    setUserSearchResults([]);
+    resetSearch();
 
     setGroupCreating(false);
   };
@@ -51,8 +50,7 @@ const GroupCreationModal = () => {
 
   const handleCloseModal = () => {
     setShowGroupModal(false);
-    setSearchText("");
-    setUserSearchResults([]);
+    resetSearch();
     setSelectedUsers([]);
     setGroupName("");
   };
@@ -92,8 +90,7 @@ const GroupCreationModal = () => {
             size="icon"
             onClick={() => {
               setShowGroupModal(false);
-              setSearchText("");
-              setUserSearchResults([]);
+              resetSearch();
               setSelectedUsers([]);
               setGroupName("");
             }}
@@ -289,8 +286,7 @@ const GroupCreationModal = () => {
             variant="outline"
             onClick={() => {
               setShowGroupModal(false);
-              setSearchText("");
-              setUserSearchResults([]);
+              resetSearch();
               setSelectedUsers([]);
               setGroupName("");
             }}

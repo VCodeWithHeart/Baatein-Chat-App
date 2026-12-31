@@ -46,13 +46,17 @@ export function LoginForm() {
   const password = useWatch({ control: form.control, name: "password" });
 
   async function onSubmit(values) {
-    const responseData = await fetchData(values);
+    try {
+      const responseData = await fetchData(values);
 
-    if (responseData && responseData.status === 200) {
-      tokenSetter(responseData?.data?.token);
-      setTimeout(() => {
-        navigate("/");
-      }, 2000);
+      if (responseData && responseData.status === 200) {
+        tokenSetter(responseData?.data?.token);
+        setTimeout(() => {
+          navigate("/");
+        }, 2000);
+      }
+    } catch {
+      // useApi already exposes the server error to the form.
     }
   }
 

@@ -11,6 +11,7 @@ const roomSchema = new mongoose.Schema(
       enum: ["direct", "group"],
       default: "group",
     },
+    // Membership is the room-level authorization boundary for REST and Socket.IO actions.
     members: [
       {
         type: mongoose.Schema.Types.ObjectId,
@@ -18,13 +19,14 @@ const roomSchema = new mongoose.Schema(
         required: true,
       },
     ],
+    // Group-only privileged operations are checked against this list.
     admins: [
       {
         type: mongoose.Schema.Types.ObjectId,
         ref: "User",
       },
     ],
-    // Add this field to store reference to the last message
+    // Denormalized preview/reference used by chat-list sorting and latest-message display.
     lastMessage: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Message",

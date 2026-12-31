@@ -102,8 +102,11 @@ const ChatHeader = ({ searchState, setSearchState }) => {
 
             {/* User Details */}
             <div className="min-w-0">
-              <div className="flex items-center space-x-2">
-                <h1 className="truncate text-base font-semibold text-slate-900 max-w-[180px]">
+              <div className="flex min-w-0 items-center space-x-2">
+                <h1
+                  className="truncate text-base font-semibold text-slate-900 max-w-[150px] sm:max-w-[180px] md:max-w-[260px]"
+                  title={activeChatUser?.name || "User"}
+                >
                   {activeChatUser?.name || "User"}
                 </h1>
 

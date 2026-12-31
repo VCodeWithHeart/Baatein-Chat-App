@@ -133,6 +133,7 @@ const useChatStore = create((set, get) => {
 
       const content = message.trim();
       const roomId = activeChatUser.id;
+      // Keep a temporary ID so REST success and socket broadcast reconcile to one message.
       const tempId = `temp-${Date.now()}-${Math.random().toString(36).slice(2)}`;
       const optimisticMessage = {
         _id: tempId,

@@ -34,7 +34,7 @@ const createDirectChat = async (req, res) => {
     res.status(201).json({
       message: "Direct chat created",
       room: {
-        id: room._id,
+        _id: room._id,
         members: room.members,
         type: room.type
       }
@@ -86,7 +86,7 @@ const createGroupChat = async (req, res) => {
     res.status(201).json({
       message: "Group created",
       room: {
-        id: room._id,
+        _id: room._id,
         name: room.name,
         members: room.members,
         admins: room.admins,

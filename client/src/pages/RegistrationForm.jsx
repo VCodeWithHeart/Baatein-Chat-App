@@ -60,10 +60,14 @@ export function RegistrationForm() {
   const password = useWatch({ control: form.control, name: "password" });
 
   async function onSubmit(values) {
-    const responseData = await fetchData(values);
+    try {
+      const responseData = await fetchData(values);
 
-    if (responseData.status === 201) {
-      navigate("/login");
+      if (responseData?.status === 201) {
+        navigate("/login");
+      }
+    } catch {
+      // useApi already exposes the server error to the form.
     }
   }
 

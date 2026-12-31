@@ -5,6 +5,10 @@ const searchUsers = async (req, res) => {
   try {
     const { q } = req.query;
 
+    if (typeof q !== "string" || !q.trim()) {
+      return res.status(400).json({ message: "Search query is required" });
+    }
+
     const searchTerm = q.trim().toLowerCase();
     
     // 1. ESCAPE SPECIAL CHARACTERS (Security)

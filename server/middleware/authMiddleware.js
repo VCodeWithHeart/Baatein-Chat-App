@@ -13,6 +13,7 @@ const protect = async (req, res, next) => {
       token = req.headers.authorization.split(" ")[1];
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
+      // Authentication establishes identity; controllers separately enforce room/admin ownership.
       req.user = await userModel.findById(decoded.userId).select("-password");
 
       console.log("req.user", req.user);
