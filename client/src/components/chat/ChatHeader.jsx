@@ -31,6 +31,13 @@ const ChatHeader = ({ searchState, setSearchState }) => {
   } = useChatStore();
   const { userData } = useAuth();
   const onlineStatus = getOnlineStatus(activeChatUser, onlineUsers);
+  const isGroupAdmin = useMemo(() => {
+    if (activeChatUser?.type !== "group") return false;
+
+    return (activeChatUser?.admins || []).some(
+      (adminId) => String(adminId) === String(userData?.userId),
+    );
+  }, [activeChatUser, userData?.userId]);
   const totalMatches = useMemo(() => {
     const searchTerm = searchState.searchTerm.trim().toLowerCase();
     if (!searchTerm) return 0;
@@ -174,20 +181,22 @@ const ChatHeader = ({ searchState, setSearchState }) => {
                     </div>
 
                     {/* Edit Group Name Option */}
-                    <div
-                      onClick={() => {
-                        setShowEditModal(true);
-                        setNewGroupName(activeChatUser?.name || "");
-                      }}
-                      className="flex items-center p-3 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors"
-                    >
-                      <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 mr-3">
-                        <Edit2 className="h-4 w-4" />
+                    {isGroupAdmin && (
+                      <div
+                        onClick={() => {
+                          setShowEditModal(true);
+                          setNewGroupName(activeChatUser?.name || "");
+                        }}
+                        className="flex items-center p-3 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors"
+                      >
+                        <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 mr-3">
+                          <Edit2 className="h-4 w-4" />
+                        </div>
+                        <span className="text-sm font-medium text-gray-700">
+                          Edit Group Name
+                        </span>
                       </div>
-                      <span className="text-sm font-medium text-gray-700">
-                        Edit Group Name
-                      </span>
-                    </div>
+                    )}
 
                     {/* Divider */}
                     <div className="my-1 h-px bg-gray-100" />
@@ -362,7 +371,7 @@ const ChatHeader = ({ searchState, setSearchState }) => {
                       onClick={(event) => handleMemberChatClick(event, member)}
                       className="group flex w-full items-center gap-3 rounded-md p-3 text-left transition-colors enabled:cursor-pointer enabled:hover:bg-slate-50 disabled:cursor-default"
                     >
-                    <div className="baatein-avatar-mark flex h-9 w-9 shrink-0 items-center justify-center text-sm font-medium text-indigo-700">
+                      <div className="baatein-avatar-mark flex h-9 w-9 shrink-0 items-center justify-center text-sm font-medium text-indigo-700">
                         {member?.username?.charAt(0)?.toUpperCase() || "?"}
                       </div>
                       <div className="flex-1 min-w-0">

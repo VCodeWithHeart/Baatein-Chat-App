@@ -343,6 +343,7 @@ const useChatStore = create((set, get) => {
             name: data.room.name,
             isGroup: true,
             type: "group",
+            admins: data.room.admins,
           },
         }));
 

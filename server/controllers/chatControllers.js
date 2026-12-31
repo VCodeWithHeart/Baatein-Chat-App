@@ -14,7 +14,6 @@ const getChats = async (req, res, next) => {
     const rooms = await Room.find({
       members: currentUserId,
     })
-      .select("-admins")
       .populate({
         path: "members",
         select: "username avatarUrl",
@@ -45,6 +44,7 @@ const getChats = async (req, res, next) => {
         type: room.type,
         isGroup: isGroup,
         members: room.members,
+        admins: room.admins,
         avatarUrl: chatAvatar,
         lastMessage: room.lastMessage,
         updatedAt: room.updatedAt,
@@ -162,6 +162,13 @@ const editGroupName = async (req, res, next) => {
       return res
         .status(400)
         .json({ message: "Cannot edit name for direct messages" });
+    }
+
+    // Only group administrators may rename the chat
+    if (!room.admins.some((adminId) => adminId.equals(currentUserId))) {
+      return res
+        .status(403)
+        .json({ message: "Forbidden: admin access required" });
     }
 
     // Update the group name
